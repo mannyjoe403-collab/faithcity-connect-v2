@@ -97,7 +97,7 @@ export default async function handler(req, res) {
             `SELECT COALESCE(MAX(split_part(membership_number, '-', 3)::bigint), 0) + 1 AS next_number
                FROM public.memberships
               WHERE membership_number ~ ('^FC-' || $2 || '-[0-9]+`,
-            ["FC-" + year + "-%", String(year)]
+            [String(year)]
           );
           membershipNumber = "FC-" + year + "-" + String(sequence.rows[0].next_number).padStart(5, "0");
           joinedOn = joinedOn || new Date().toISOString().slice(0, 10);
