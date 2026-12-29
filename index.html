@@ -35,9 +35,9 @@ body{background:var(--paper);color:var(--ink)}
 <section class="auth-backdrop" id="authBackdrop" aria-label="FaithCity account access"><div class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle"><div class="auth-dialog-head"><h2 id="authTitle">Welcome to FAITHCITY CONNECT</h2><button class="auth-close" id="authClose" type="button" aria-label="Close sign in">Close</button></div><p class="copy" style="font-size:13px;margin-top:0">Create an account or sign in to access your FaithCity account. Email verification is required for new accounts.</p><div id="authError" class="auth-error" role="alert"></div><div id="authMount"></div><p class="auth-help">Your account starts with member access. Church staff permissions are assigned separately by an authorised administrator.</p></div></section>
 <main>
 <section class="hero">
-<div class="eyebrow">Redeemed Christian Church of God · Faith City</div>
-<h1>Every Member Matters.<br>Every Presence Counts.</h1>
-<p>Welcome to Faith City — a family of faith, worship and fellowship. FAITHCITY CONNECT is being built to help our church community stay connected, supported and growing together.</p>
+<div class="eyebrow">REDEEMED CHRISTIAN CHURCH OF GOD · FAITH CITY</div>
+<h1>BUILT WITH<br><span>PROMISE.</span></h1>
+<p>Welcome to Faith City. A place to worship, grow in God’s Word, build meaningful fellowship and serve with purpose. FAITHCITY CONNECT brings our member community and church services into one secure digital home.</p>
 <div class="actions"><a class="btn" href="#membership">Start Membership Registration</a><a class="btn secondary" href="#about">Discover Faith City</a><a class="btn secondary" href="#faithcity-ai">Talk to FaithCity AI</a></div>
 </section>
 <section class="section" id="about"><div class="wrap">
@@ -67,7 +67,8 @@ body{background:var(--paper);color:var(--ink)}
 <div class="ai-suggestions"><button type="button" data-prompt="Tell me about Faith City.">About Faith City</button><button type="button" data-prompt="How do I register as a member?">Membership help</button><button type="button" data-prompt="Help me find the church address.">Church address</button></div>
 <form class="ai-compose" id="faithAiForm"><input id="faithAiInput" maxlength="1200" placeholder="Ask FaithCity AI a question..." autocomplete="off" required><button type="submit" id="faithAiSend" aria-label="Send message">➤</button></form>
 <p class="ai-footnote">Please do not share passwords, bank details or private personal information in this chat.</p></div>
-</div></section>\n<section class="section soft" id="membership"><div class="wrap split">
+</div></section>
+<section class="section soft" id="membership"><div class="wrap split">
 <div class="section-head"><div class="eyebrow dark">Take your next step</div><h2>Membership registration</h2><p>Complete this form to submit a membership application. Your application will be saved as pending for review by an authorised church representative. Submission does not mean membership approval.</p><p class="copy">Please provide accurate contact details. Your information should only be used for church administration and the follow-up consent you give below.</p></div>
 <div class="form-card"><h3 style="margin-top:0">Join the Faith City family</h3><div id="formNotice" class="notice" role="status" aria-live="polite"></div>
 <form id="memberForm">
@@ -147,7 +148,8 @@ function addAiMessage(text,kind){const node=document.createElement("div");node.c
 async function askFaithCityAI(question){if(!question.trim())return;addAiMessage(question,"user");aiInput.value="";aiSend.disabled=true;const pending=addAiMessage("FaithCity AI is thinking…","bot pending");try{if(!window.Clerk?.session)throw new Error("Please sign in to use FaithCity AI.");const sessionToken=await window.Clerk.session.getToken();const response=await fetch("/api/faithcity-ai",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+sessionToken},body:JSON.stringify({message:question})});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"FaithCity AI is temporarily unavailable.");pending.textContent=data.reply;pending.classList.remove("pending");}catch(error){pending.textContent=error.message;pending.classList.remove("pending");}finally{aiSend.disabled=false;aiInput.focus();aiMessages.scrollTop=aiMessages.scrollHeight;}}
 aiForm.addEventListener("submit",event=>{event.preventDefault();askFaithCityAI(aiInput.value);});
 document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>askFaithCityAI(button.dataset.prompt)));
-\nconst form=document.getElementById("memberForm");
+
+const form=document.getElementById("memberForm");
 const notice=document.getElementById("formNotice");
 const submitBtn=document.getElementById("submitBtn");
 function showNotice(message,type){notice.textContent=message;notice.className="notice show "+type;}
