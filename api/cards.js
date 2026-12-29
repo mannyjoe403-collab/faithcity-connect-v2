@@ -1,6 +1,8 @@
 import { createHash, createHmac } from "node:crypto";
 import { getPool, sendJson } from "./_lib/db.js";
-import { requireSession, STAFF_ROLES } from "./_lib/auth.js";
+import { requireSession } from "./_lib/auth.js";
+
+const CARD_ISSUER_ROLES = new Set(["super_admin", "church_admin", "registration_officer"]);
 
 function makeToken(cardId) {
   if (!process.env.CARD_SIGNING_SECRET) throw new Error("Card signing is not configured");
@@ -78,7 +80,7 @@ export default async function handler(req, res) {
     }
 
     if (req.method === "POST") {
-      if (!STAFF_ROLES.has(profile.role)) {
+      if (!CARD_ISSUER_ROLES.has(profile.role)) {
         return sendJson(res, 403, { ok: false, error: "Only authorised church staff can issue or replace membership cards." });
       }
       const membershipNumber = typeof req.body?.membershipNumber === "string"
