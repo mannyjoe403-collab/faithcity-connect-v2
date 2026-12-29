@@ -24,7 +24,10 @@ IMPORTANT ACCURACY RULES:
 - For details not listed here, say they need confirmation from the church office and provide the official phone/email above.
 - Never claim to approve membership, change attendance, access private member records, or act as a pastor. Do not ask for passwords, payment details, verification codes, or sensitive personal information. For pastoral, emergency, medical, or serious personal matters, encourage the user to contact a trusted church leader or appropriate professional.`;
 
-const MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const MAX_ATTEMPTS_PER_MODEL = 2;
+const PROVIDER_TIMEOUT_MS = 10000;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -44,27 +47,41 @@ export default async function handler(req, res) {
   if (!apiKey) return res.status(503).json({ ok: false, error: "FaithCity AI is not configured yet. Please try again later." });
 
   for (const model of MODELS) {
-    try {
-      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-          contents: [{ role: "user", parts: [{ text: message }] }],
-          generationConfig: { maxOutputTokens: 700 }
-        }),
-        signal: AbortSignal.timeout(15000)
-      });
-      const result = await upstream.json().catch(() => ({}));
-      if (!upstream.ok) {
-        console.error("FaithCity AI provider error:", model, upstream.status);
-        continue;
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS_PER_MODEL; attempt += 1) {
+      try {
+        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+            contents: [{ role: "user", parts: [{ text: message }] }],
+            generationConfig: { maxOutputTokens: 700, temperature: 0.7 }
+          }),
+          signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS)
+        });
+        const result = await upstream.json().catch(() => ({}));
+        if (!upstream.ok) {
+          console.error("FaithCity AI provider error:", model, upstream.status, "attempt", attempt);
+          if (RETRYABLE_STATUS.has(upstream.status) && attempt < MAX_ATTEMPTS_PER_MODEL) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+            continue;
+          }
+          break;
+        }
+        const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+        if (reply) return res.status(200).json({ ok: true, reply, model });
+        console.error("FaithCity AI empty provider response:", model, "attempt", attempt);
+        break;
+      } catch (error) {
+        console.error("FaithCity AI request failed:", model, error.name || "Error", "attempt", attempt);
+        if (attempt < MAX_ATTEMPTS_PER_MODEL) {
+          await new Promise(resolve => setTimeout(resolve, 500));
+          continue;
+        }
       }
-      const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
-      if (reply) return res.status(200).json({ ok: true, reply });
-      console.error("FaithCity AI empty provider response:", model);
-    } catch (error) {
-      console.error("FaithCity AI request failed:", model, error.message);
     }
   }
 
