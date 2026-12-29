@@ -8,6 +8,8 @@ Confirmed church details: RCCG Faith City is listed in the RCCG 2026/2027 direct
 Do not invent service times, pastors' names, church phone numbers, email addresses, social media handles, events, fees, or official policies. If asked for details not supplied, say the information has not yet been published on the website and suggest contacting an authorised church representative.
 Never claim to approve membership, change attendance, access private member records, or act as a pastor. Do not ask for passwords, payment details, verification codes, or sensitive personal information. For pastoral, emergency, medical, or serious personal matters, encourage the user to contact a trusted church leader or appropriate professional.`;
 
+const MODELS = ["gemini-3.5-flash-lite", "gemini-3.8-flash"];
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -24,27 +26,31 @@ export default async function handler(req, res) {
   }
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(503).json({ ok: false, error: "FaithCity AI is not configured yet. Please try again later." });
-  try {
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-        contents: [{ role: "user", parts: [{ text: message }] }],
-        generationConfig: { maxOutputTokens: 700 }
-      }),
-      signal: AbortSignal.timeout(20000)
-    });
-    const result = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      console.error("FaithCity AI provider error:", upstream.status);
-      return res.status(502).json({ ok: false, error: "FaithCity AI could not respond just now. Please try again." });
+
+  for (const model of MODELS) {
+    try {
+      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+          contents: [{ role: "user", parts: [{ text: message }] }],
+          generationConfig: { maxOutputTokens: 700 }
+        }),
+        signal: AbortSignal.timeout(15000)
+      });
+      const result = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        console.error("FaithCity AI provider error:", model, upstream.status);
+        continue;
+      }
+      const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+      if (reply) return res.status(200).json({ ok: true, reply });
+      console.error("FaithCity AI empty provider response:", model);
+    } catch (error) {
+      console.error("FaithCity AI request failed:", model, error.message);
     }
-    const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
-    if (!reply) return res.status(502).json({ ok: false, error: "FaithCity AI returned an empty response. Please try again." });
-    return res.status(200).json({ ok: true, reply });
-  } catch (error) {
-    console.error("FaithCity AI request failed:", error.message);
-    return res.status(502).json({ ok: false, error: "FaithCity AI is temporarily unavailable. Please try again." });
   }
+
+  return res.status(502).json({ ok: false, error: "FaithCity AI is temporarily busy. Please try again in a moment." });
 }
