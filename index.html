@@ -52,7 +52,7 @@ body{padding-bottom:88px}
 [data-theme="light"] .icon-btn{color:#174b2b;border-color:#a9cbb3}
 [data-theme="light"] .location-card{background:#eaf5ed;border-color:#c8dfce}
 @media(max-width:760px){body{padding-bottom:96px}.bottom-nav{bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 14px);gap:0;padding:7px 3px calc(7px + env(safe-area-inset-bottom));border-radius:16px}.bottom-link{font-size:16px}.bottom-link small{font-size:8px}.leadership-grid{grid-template-columns:1fr 1fr}.about-info-grid{grid-template-columns:1fr}.topbar{padding:10px 4%}.top-actions{gap:6px}.top-actions .btn{padding:10px 11px;font-size:11px}.top-actions .icon-btn{padding:8px 9px}.theme-switch{max-width:100px;white-space:normal;line-height:1.2}}
-@media(max-width:390px){.top-actions #authOpen{display:none}.theme-switch{font-size:10px}.bottom-link small{font-size:7px}}
+@media(max-width:390px){.top-actions #authOpen{display:inline-flex}.theme-switch{font-size:10px}.bottom-link small{font-size:7px}}
 
 </style>
 </head>
@@ -189,7 +189,7 @@ async function syncFaithCityAccount(){
   if(!window.Clerk)throw new Error("The secure sign-in service did not load. Please refresh and try again.");
   await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
   window.Clerk.addListener(async({user})=>{if(user){try{await syncFaithCityAccount();}catch(error){showAuthError(error.message);authBackdrop.classList.add("open");}}else{authUser.classList.add("hide");authUser.style.display="none";authOpen.classList.remove("hide");authCreate.classList.remove("hide");}});
-  if(window.Clerk.user){await syncFaithCityAccount();}else{openAuth("sign-in");}
+  if(window.Clerk.user){await syncFaithCityAccount();}else{closeAuth();}
  }catch(error){showAuthError(error.message||"Secure sign-in is temporarily unavailable.");authBackdrop.classList.add("open");}
 })();
 document.getElementById("authSignOut").addEventListener("click",async()=>{if(window.Clerk)await window.Clerk.signOut();});
