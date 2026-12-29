@@ -43,6 +43,7 @@
 <div class="section-head"><div class="eyebrow dark">Take your next step</div><h2>Membership registration</h2><p>Complete this form to submit a membership application. Your application will be saved as pending for review by an authorised church representative. Submission does not mean membership approval.</p><p class="copy">Please provide accurate contact details. Your information should only be used for church administration and the follow-up consent you give below.</p></div>
 <div class="form-card"><h3 style="margin-top:0">Join the Faith City family</h3><div id="formNotice" class="notice" role="status" aria-live="polite"></div>
 <form id="memberForm">
+<div class="field" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
 <div class="form-grid">
 <div class="field full"><label for="fullName">Full name *</label><input id="fullName" name="fullName" autocomplete="name" required maxlength="120" placeholder="Enter your full name"></div>
 <div class="field"><label for="phone">Phone number *</label><input id="phone" name="phone" autocomplete="tel" required maxlength="24" placeholder="+234..."></div>
@@ -75,7 +76,7 @@ form.addEventListener("submit",async event=>{
  event.preventDefault();
  if(!form.reportValidity())return;
  submitBtn.disabled=true;submitBtn.textContent="Submitting…";notice.className="notice";
- const payload={fullName:form.fullName.value,phone:form.phone.value,email:form.email.value,gender:form.gender.value,address:form.address.value,memberCategory:form.memberCategory.value,preferredService:form.preferredService.value,consentToContact:document.getElementById("consent").checked};
+ const payload={fullName:form.fullName.value,phone:form.phone.value,email:form.email.value,gender:form.gender.value,address:form.address.value,memberCategory:form.memberCategory.value,preferredService:form.preferredService.value,consentToContact:document.getElementById("consent").checked,website:form.website.value};
  try{
   const response=await fetch("/api/members",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   const result=await response.json();
