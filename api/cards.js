@@ -3,8 +3,8 @@ import { getPool, sendJson } from "./_lib/db.js";
 import { requireSession, STAFF_ROLES } from "./_lib/auth.js";
 
 function makeToken(cardId) {
-  if (!process.env.DATABASE_URL) throw new Error("Card signing is not configured");
-  const signature = createHmac("sha256", process.env.DATABASE_URL)
+  if (!process.env.CARD_SIGNING_SECRET) throw new Error("Card signing is not configured");
+  const signature = createHmac("sha256", process.env.CARD_SIGNING_SECRET)
     .update("faithcity-membership-card:v1:" + cardId)
     .digest("base64url");
   return "fc1." + cardId + "." + signature;
