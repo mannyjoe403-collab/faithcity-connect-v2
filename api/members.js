@@ -2,9 +2,9 @@ import { createHmac, randomBytes } from "node:crypto";
 import { getPool, sendJson } from "./_lib/db.js";
 
 const clean = value => typeof value === "string" ? value.trim() : "";
-const validEmail = value => !value || /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value);
-const validPhone = value => /^[+0-9()\\-\\s]{7,24}$/.test(value);
-const digitsOnly = value => value.replace(/\\D/g, "");
+const validEmail = value => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+const validPhone = value => /^[+0-9()\-\s]{7,24}$/.test(value);
+const digitsOnly = value => value.replace(/\D/g, "");
 
 function getClientIp(req) {
   const direct = req.headers["x-real-ip"];
@@ -26,9 +26,12 @@ export default async function handler(req, res) {
 
   try {
     const pool = getPool();
-    const ipHash = createHmac("sha256", process.env.DATABASE_URL).update("faithcity-registration:" + getClientIp(req)).digest("hex");
+    const ipHash = createHmac("sha256", process.env.DATABASE_URL)
+      .update("faithcity-registration:" + getClientIp(req))
+      .digest("hex");
+
     const limit = await pool.query(
-      `INSERT INTO public.registration_rate_limits
+      \`INSERT INTO public.registration_rate_limits
         (key_hash, window_started_at, request_count, expires_at)
        VALUES ($1, now(), 1, now() + interval '15 minutes')
        ON CONFLICT (key_hash) DO UPDATE SET
@@ -41,11 +44,15 @@ export default async function handler(req, res) {
            ELSE public.registration_rate_limits.window_started_at
          END,
          expires_at = now() + interval '15 minutes'
-       RETURNING request_count`,
+       RETURNING request_count\`,
       [ipHash]
     );
 
-    if (limit.rows[0].request_count % 100 === 1) {\n      await pool.query("DELETE FROM public.registration_rate_limits WHERE expires_at < now()");\n    }\n\n    if (limit.rows[0].request_count > 5) {
+    if (limit.rows[0].request_count % 100 === 1) {
+      await pool.query("DELETE FROM public.registration_rate_limits WHERE expires_at < now()");
+    }
+
+    if (limit.rows[0].request_count > 5) {
       res.setHeader("Retry-After", "900");
       return sendJson(res, 429, {
         ok: false,
@@ -96,10 +103,10 @@ export default async function handler(req, res) {
       }
 
       const duplicate = await client.query(
-        `SELECT id FROM public.memberships
+        \`SELECT id FROM public.memberships
          WHERE regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g') = $1
             OR ($2 <> '' AND lower(coalesce(email, '')) = $2)
-         LIMIT 1`,
+         LIMIT 1\`,
         [normalizedPhone, email]
       );
 
@@ -113,11 +120,11 @@ export default async function handler(req, res) {
 
       const membershipNumber = "FC-PENDING-" + randomBytes(6).toString("hex").toUpperCase();
       const result = await client.query(
-        `INSERT INTO public.memberships
+        \`INSERT INTO public.memberships
           (membership_number, full_name, phone, email, gender, address, member_category,
            preferred_service, status, is_new_member, consent_to_contact, first_visit_on)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'pending',true,$9,CURRENT_DATE)
-         RETURNING id, membership_number, status, created_at`,
+         RETURNING id, membership_number, status, created_at\`,
         [membershipNumber, fullName, phone, email || null, gender || null, address || null,
          memberCategory || null, preferredService || null, consent]
       );
