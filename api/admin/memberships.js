@@ -92,73 +92,21 @@ export default async function handler(req, res) {
         let joinedOn = before.joined_on;
         if (action === "approve") {
           const year = new Date().getUTCFullYear();
-          await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", ["faithcity-membership-number:" + year]);
+          await client.query(
+            "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+            ["faithcity-membership-number:" + year]
+          );
           const sequence = await client.query(
             `SELECT COALESCE(MAX(split_part(membership_number, '-', 3)::bigint), 0) + 1 AS next_number
                FROM public.memberships
-              WHERE membership_number ~ ('^FC-' || $2 || '-[0-9]+`,
-            [String(year)]
-          );
-          membershipNumber = "FC-" + year + "-" + String(sequence.rows[0].next_number).padStart(5, "0");
-          joinedOn = joinedOn || new Date().toISOString().slice(0, 10);
-        }
-
-        const note = reason ? reason : null;
-        const updated = await client.query(
-          `UPDATE public.memberships
-              SET status = $2,
-                  membership_number = $3,
-                  joined_on = $4,
-                  notes = CASE WHEN $5::text IS NULL THEN notes
-                               WHEN coalesce(notes, '') = '' THEN $5
-                               ELSE notes || E'\\n' || $5 END,
-                  updated_at = now()
-            WHERE id = $1
-            RETURNING id, membership_number, full_name, status, joined_on, user_id`,
-          [membershipId, nextStatus, membershipNumber, joinedOn, note]
-        );
-        await client.query(
-          `INSERT INTO public.audit_logs
-             (actor_user_id, action, entity_type, entity_id, before_data, after_data)
-           VALUES ($1, $2, 'membership', $3, $4::jsonb, $5::jsonb)`,
-          [staff.id, "membership_" + action, membershipId, JSON.stringify({
-            status: before.status, membership_number: before.membership_number
-          }), JSON.stringify({
-            status: nextStatus, membership_number: membershipNumber, reason
-          })]
-        );
-        await client.query("COMMIT");
-        return sendJson(res, 200, {
-          ok: true,
-          message: action === "approve" ? "Membership approved and permanent membership number assigned." :
-            action === "reject" ? "Membership application rejected." : "Membership suspended.",
-          membership: updated.rows[0],
-          accountLinked: Boolean(updated.rows[0].user_id)
-        });
-      } catch (error) {
-        await client.query("ROLLBACK").catch(() => {});
-        throw error;
-      } finally {
-        client.release();
-      }
-    }
-
-    res.setHeader("Allow", "GET, POST");
-    return sendJson(res, 405, { ok: false, error: "Method not allowed" });
-  } catch (error) {
-    if (error.status) return sendJson(res, error.status, { ok: false, error: error.message });
-    console.error("FaithCity membership administration failed:", error.message);
-    return sendJson(res, 500, { ok: false, error: "We could not complete this membership review right now." });
-  }
-}
-)`,
+              WHERE membership_number LIKE $1
+                AND split_part(membership_number, '-', 3) ~ '^[0-9]+$'`,
             ["FC-" + year + "-%"]
           );
           membershipNumber = "FC-" + year + "-" + String(sequence.rows[0].next_number).padStart(5, "0");
           joinedOn = joinedOn || new Date().toISOString().slice(0, 10);
         }
 
-        const note = reason ? reason : null;
         const updated = await client.query(
           `UPDATE public.memberships
               SET status = $2,
@@ -170,17 +118,15 @@ export default async function handler(req, res) {
                   updated_at = now()
             WHERE id = $1
             RETURNING id, membership_number, full_name, status, joined_on, user_id`,
-          [membershipId, nextStatus, membershipNumber, joinedOn, note]
+          [membershipId, nextStatus, membershipNumber, joinedOn, reason || null]
         );
         await client.query(
           `INSERT INTO public.audit_logs
              (actor_user_id, action, entity_type, entity_id, before_data, after_data)
            VALUES ($1, $2, 'membership', $3, $4::jsonb, $5::jsonb)`,
-          [staff.id, "membership_" + action, membershipId, JSON.stringify({
-            status: before.status, membership_number: before.membership_number
-          }), JSON.stringify({
-            status: nextStatus, membership_number: membershipNumber, reason
-          })]
+          [staff.id, "membership_" + action, membershipId,
+            JSON.stringify({ status: before.status, membership_number: before.membership_number }),
+            JSON.stringify({ status: nextStatus, membership_number: membershipNumber, reason })]
         );
         await client.query("COMMIT");
         return sendJson(res, 200, {
