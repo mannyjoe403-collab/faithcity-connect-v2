@@ -1,0 +1,12 @@
+{
+  "name": "faithcity-connect",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FAITHCITY CONNECT web platform",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}
