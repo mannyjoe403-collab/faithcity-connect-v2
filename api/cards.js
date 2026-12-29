@@ -47,7 +47,7 @@ export default async function handler(req, res) {
               ORDER BY issued_at DESC
               LIMIT 1
            ) c ON true
-          WHERE m.user_id = $1
+          WHERE m.user_id = $1 AND m.status = 'approved'
           ORDER BY m.created_at DESC
           LIMIT 1`,
         [profile.id]
