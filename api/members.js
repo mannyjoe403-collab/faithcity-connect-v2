@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { getPool, sendJson } from "./_lib/db.js";
 
 const clean = value => typeof value === "string" ? value.trim() : "";
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
 
   try {
     const pool = getPool();
-    const ipHash = createHash("sha256").update("faithcity-registration:" + getClientIp(req)).digest("hex");
+    const ipHash = createHmac("sha256", process.env.DATABASE_URL).update("faithcity-registration:" + getClientIp(req)).digest("hex");
     const limit = await pool.query(
       `INSERT INTO public.registration_rate_limits
         (key_hash, window_started_at, request_count, expires_at)
@@ -45,7 +45,7 @@ export default async function handler(req, res) {
       [ipHash]
     );
 
-    if (limit.rows[0].request_count > 5) {
+    if (limit.rows[0].request_count % 100 === 1) {\n      await pool.query("DELETE FROM public.registration_rate_limits WHERE expires_at < now()");\n    }\n\n    if (limit.rows[0].request_count > 5) {
       res.setHeader("Retry-After", "900");
       return sendJson(res, 429, {
         ok: false,
