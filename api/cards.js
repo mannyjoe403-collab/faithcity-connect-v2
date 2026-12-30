@@ -84,7 +84,13 @@ export default async function handler(req, res) {
         );
         card.qrToken = token;
       } else {
+        // Keep the stored verification hash in sync with the signed token returned to the member.
+        // This also safely refreshes cards created before a signing-secret change.
         card.qrToken = makeToken(card.id);
+        await client.query(
+          "UPDATE public.membership_cards SET token_hash = $1 WHERE id = $2",
+          [hashToken(card.qrToken), card.id]
+        );
       }
       await client.query("COMMIT");
       return sendJson(res, 200, {
