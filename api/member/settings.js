@@ -56,10 +56,10 @@ export default async function handler(req, res) {
 
     const preferences = cleanPreferences(req.body?.preferences);
     await pool.query(
-      \`INSERT INTO public.user_preferences (user_id, preferences)
+      `INSERT INTO public.user_preferences (user_id, preferences)
        VALUES ($1, $2::jsonb)
        ON CONFLICT (user_id) DO UPDATE
-         SET preferences = EXCLUDED.preferences, updated_at = now()\`,
+         SET preferences = EXCLUDED.preferences, updated_at = now()`,
       [profile.id, JSON.stringify(preferences)]
     );
     return sendJson(res, 200, { ok: true, preferences, message: "Your settings have been saved to your FaithCity account." });
