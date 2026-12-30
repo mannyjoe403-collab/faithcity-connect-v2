@@ -117,7 +117,7 @@ function render(data){
  $("avatar").textContent=name.split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"FC";
  $("signOut").hidden=false;
  const pill=$("statusPill");
- if(!m){pill.className="pill missing";pill.textContent="Preparing";$("statusTitle").textContent="Preparing your membership";$("statusText").textContent="Your FC Number and digital card are being created for your account. Refresh this page in a moment.");empty($("membershipContent"),"Your membership card is being prepared. Please refresh this page shortly.");}
+ if(!m){pill.className="pill missing";pill.textContent="Preparing";$("statusTitle").textContent="Preparing your membership";$("statusText").textContent="Your FC Number and digital card are being created for your account. Refresh this page in a moment.";empty($("membershipContent"),"Your membership card is being prepared. Please refresh this page shortly.");}
  else{
   const status=String(m.status||"pending").toLowerCase();pill.className="pill "+(status==="approved"?"":"pending");pill.textContent=status.replaceAll("_"," ");$("statusTitle").textContent=status==="approved"?"Your membership is active":status==="pending"?"Application awaiting review":"Membership "+status;$("statusText").textContent=status==="approved"?"Your membership record is linked to this account. Thank you for being part of the Faith City family.":"Your membership record is linked. The church team will update its status after the review process.";
   const cardAction=status==="approved"?'<div id="dashboardDigitalCard" class="digital-card-wrap"><div class="empty">Preparing your digital membership card…</div></div><div class="mdc-actions"><a href="/membership-card.html">Open printable card</a></div>':'<p class="small muted">Your membership card is not available. Please contact Faith City for assistance.</p>';
@@ -148,7 +148,8 @@ async function loadDashboardCard(){
   }
  }catch(error){host.innerHTML='<div class="notice show error">'+safe(error.message||"Your digital membership card could not be loaded. Please refresh.")+'</div>';}
 }
-\nasync function loadNotifications(){
+
+async function loadNotifications(){
  try{
   const result=await api("/api/member/notifications");
   const items=result.notifications||[];
