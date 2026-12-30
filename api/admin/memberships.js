@@ -128,6 +128,28 @@ export default async function handler(req, res) {
             JSON.stringify({ status: before.status, membership_number: before.membership_number }),
             JSON.stringify({ status: nextStatus, membership_number: membershipNumber, reason })]
         );
+        const memberUserId = updated.rows[0].user_id;
+        if (memberUserId) {
+          const preferenceResult = await client.query(
+            "SELECT preferences FROM public.user_preferences WHERE user_id = $1 LIMIT 1",
+            [memberUserId]
+          );
+          const notificationPreferences = preferenceResult.rows[0]?.preferences?.notifications || {};
+          if (notificationPreferences.membershipUpdates !== false) {
+            const title = action === "approve" ? "Membership application approved" :
+              action === "reject" ? "Membership application update" : "Membership suspended";
+            const message = action === "approve"
+              ? "Your membership has been approved. Your membership number is " + membershipNumber + ". Your digital card will be available after authorised staff issue it."
+              : action === "reject"
+                ? "Your membership application has been reviewed. Please contact the church office if you need assistance."
+                : "Your membership status has been suspended. Please contact the church office for assistance.";
+            await client.query(
+              \`INSERT INTO public.notifications (user_id, title, message, notification_type, action_url)
+               VALUES ($1, $2, $3, 'membership_update', '/members.html#membership')\`,
+              [memberUserId, title, message]
+            );
+          }
+        }
         await client.query("COMMIT");
         return sendJson(res, 200, {
           ok: true,
