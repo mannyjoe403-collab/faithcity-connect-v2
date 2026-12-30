@@ -46,6 +46,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 @keyframes fcBeamMiddle{to{transform:translateX(-25px) rotate(-1deg)}}
 @keyframes fcBeamRight{to{transform:translateX(-32px) rotate(-15deg)}}
 @media(prefers-reduced-motion:reduce){.cinematic-atmosphere *,.cinematic-atmosphere:before,.cinematic-atmosphere:after{animation:none!important}}
+[data-theme="light"]{color-scheme:light;--bg:#f3f8f4;--panel:#fff;--panel2:#e8f2ea;--line:#d4e3d8;--text:#173421;--muted:#607365;--gold:#8c6b28;--green:#287747}[data-theme="light"] body{background:#f3f8f4;color:#173421}[data-theme="light"] .card,[data-theme="light"] .auth,[data-theme="light"] .profile-chip{background:#fff;border-color:#d4e3d8}[data-theme="light"] .drawer{background:linear-gradient(160deg,#f7fbf8,#e8f2ea);color:#173421;border-color:#d4e3d8}[data-theme="light"] .drawer a,[data-theme="light"] .drawer button.drawer-signout{color:#173421}[data-theme="light"] .cinematic-atmosphere{opacity:.12}.compact-mode .card{padding:14px}.notification-action{margin-top:8px;border:1px solid #31513c;background:#132b1c;color:#c5e7cb;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -63,7 +64,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
  <a href="#services"><span>✦</span>Services & Programmes</a>
  <a href="#announcements"><span>▤</span>Church Announcements</a>
  <a href="/#faithcity-ai"><span>✧</span>FaithCity AI</a>
- <div class="drawer-caption">Account & help</div><a href="/#themeToggle"><span>⚙</span>Settings & Appearance</a><a href="/members.html#notifications"><span>♧</span>Notifications</a><a href="https://www.rccgfaithcity.org/contact-us/contact-the-church/" target="_blank" rel="noopener noreferrer"><span>✉</span>Contact & Support</a>
+ <div class="drawer-caption">Account & help</div><a href="/settings.html"><span>⚙</span>Settings</a><a href="/members.html#notifications"><span>♧</span>Notifications</a><a href="/support.html"><span>✉</span>Contact & Support</a>
  <a href="/"><span>⌂</span>Back to Home</a>
  <button class="drawer-signout" id="drawerSignOut" type="button"><span>↪</span>Sign out</button>
  <div class="drawer-foot">Every Member Matters. Every Presence Counts.<br/>BUILT WITH PROMISE</div>
@@ -79,7 +80,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 <section class="card section" id="membership"><div class="section-head"><div><h2>My membership</h2><p>Your membership details and digital card access.</p></div><span class="eyebrow">01</span></div><div id="membershipContent" class="empty">Loading your membership information…</div></section>
 <section class="card section" id="attendance"><div class="section-head"><div><h2>Attendance history</h2><p>Your most recent recorded services.</p></div><span class="eyebrow">02</span></div><div id="attendanceList" class="empty">Loading attendance…</div></section>
 <section class="card section" id="units"><div class="section-head"><div><h2>My departments & units</h2><p>Your active church teams and roles.</p></div><span class="eyebrow">03</span></div><div id="unitsList" class="empty">Loading your units…</div></section>
-<section class="card section" id="notifications"><div class="section-head"><div><h2>Notifications</h2><p>Updates sent to your FaithCity account.</p></div><span class="eyebrow">04</span></div><div id="notificationsList" class="empty">Loading notifications…</div></section>
+<section class="card section" id="notifications"><div class="section-head"><div><h2>Notifications</h2><p>Updates sent to your FaithCity account.</p></div><button class="primary" id="markAllRead" type="button">Mark all as read</button></div><div id="notificationsList" class="empty">Loading notifications…</div></section>
 <section class="card section" id="services"><div class="section-head"><div><h2>Upcoming services & programmes</h2><p>Published dates and details from the church calendar.</p></div><span class="eyebrow">05</span></div><div id="servicesList" class="empty">Loading church calendar…</div></section>
 <section class="card section" id="announcements"><div class="section-head"><div><h2>Church announcements</h2><p>Updates shared with the FaithCity community.</p></div><span class="eyebrow">06</span></div><div id="announcementsList" class="empty">Loading announcements…</div></section>
 <section class="card section full"><div class="section-head"><div><h2>Need help?</h2><p>FaithCity AI can help with general questions and finding your way around the platform.</p></div></div><a class="primary" href="/#faithcity-ai">Open FaithCity AI</a><a class="primary" href="/#membership">Membership support</a></section>
@@ -99,7 +100,7 @@ document.getElementById("drawerClose").addEventListener("click",()=>setDrawer(fa
 backdrop.addEventListener("click",()=>setDrawer(false));
 drawer.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener("click",()=>setDrawer(false)));
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.body.classList.contains("drawer-open"))setDrawer(false);});
-document.getElementById("drawerSignOut").addEventListener("click",async()=>{if(window.Clerk)await window.Clerk.signOut();});
+document.getElementById("drawerSignOut").addEventListener("click",async()=>{if(confirm("Sign out of FAITHCITY CONNECT?")&&window.Clerk)await window.Clerk.signOut({redirectUrl:"/"});});
 
 const $=id=>document.getElementById(id);
 const authGate=$("authGate"),dashboard=$("dashboard"),authNotice=$("authNotice"),mount=$("clerkMount");
@@ -123,24 +124,34 @@ function render(data){
  }
  renderList("attendanceList",data.attendance||[],a=>'<div class="item"><strong>'+safe(a.service_name||"Church service")+'</strong><p>'+safe(date(a.service_date||a.checked_in_at))+' · Checked in '+safe(date(a.checked_in_at))+'</p><small>'+safe(a.check_in_method||"Attendance recorded")+'</small></div>',"No attendance records have been linked to your membership yet.");
  renderList("unitsList",data.units||[],u=>'<div class="unit"><strong>'+safe(u.name)+'</strong><small>'+safe(u.position_title||"Member")+(u.joined_on?" · Since "+safe(date(u.joined_on)):"")+'</small></div>',"No active department or unit membership is linked to your account yet. Ask a church leader about serving in a unit.");
- renderList("notificationsList",data.notifications||[],n=>'<div class="item"><strong>'+safe(n.title||"FaithCity update")+'</strong><p>'+safe(n.message||"")+'</p><small>'+safe(date(n.created_at))+(n.read_at?" · Read":" · Unread")+'</small>'+(n.action_url&&n.action_url.startsWith("/")&&!n.action_url.startsWith("//")?'<a class="link" href="'+safe(n.action_url)+'">Open update</a>':"")+'</div>',"You have no notifications yet. Important updates sent to your account will appear here.");
+
  renderList("servicesList",data.upcomingServices||[],s=>'<div class="item"><strong>'+safe(s.name)+'</strong><p>'+safe(s.service_type||"Church programme")+' · '+safe(date(s.service_date))+(s.start_time?" · "+safe(time(s.start_time)):"")+(s.end_time?"–"+safe(time(s.end_time)):"")+'</p>'+(s.description?'<small>'+safe(s.description)+'</small>':"")+'</div>',"No upcoming services have been published in the digital calendar yet. Please confirm service times with the church office.");
  renderList("announcementsList",data.announcements||[],a=>'<div class="item"><p>'+safe(a.body)+'</p><small>'+safe(date(a.created_at))+'</small></div>',"No community announcements have been published here yet.");
+}
+async function loadNotifications(){
+ try{
+  const result=await api("/api/member/notifications");
+  const items=result.notifications||[];
+  renderList("notificationsList",items,n=>'<div class="item"><strong>'+safe(n.title||"FaithCity update")+'</strong><p>'+safe(n.message||"")+'</p><small>'+safe(date(n.created_at))+(n.read_at?" · Read":" · Unread")+'</small>'+(n.action_url&&n.action_url.startsWith("/")&&!n.action_url.startsWith("//")?'<a class="link" href="'+safe(n.action_url)+'">Open update</a>':"")+(n.read_at?"":'<br><button class="notification-action" type="button" data-notification-read="'+safe(n.id)+'">Mark as read</button>')+'</div>',"You have no notifications yet. Important updates sent to your account will appear here.");
+ }catch(error){empty($("notificationsList"),error.message);}
 }
 async function loadDashboard(){
  try{
   const user=window.Clerk.user;if(!user)throw new Error("Please sign in to view your dashboard.");
   const fullName=[user.firstName,user.lastName].filter(Boolean).join(" ")||user.username||user.primaryEmailAddress?.emailAddress||"FaithCity member";
   await api("/api/me",{method:"POST",body:JSON.stringify({fullName,email:user.primaryEmailAddress?.emailAddress||"",phone:user.primaryPhoneNumber?.phoneNumber||""})});
-  const data=await api("/api/member/dashboard");render(data);authGate.hidden=true;dashboard.hidden=false;
+  const data=await api("/api/member/dashboard");render(data);authGate.hidden=true;dashboard.hidden=false;await loadNotifications();
  }catch(error){authNotice.textContent=error.message;authNotice.className="notice show error";authGate.hidden=false;dashboard.hidden=true;}
 }
 async function start(){
  try{if(!window.Clerk)throw new Error("Secure sign-in could not load. Please refresh the page.");await window.Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});if(window.Clerk.user){await loadDashboard();}else{window.Clerk.mountSignIn(mount);}}
  catch(error){authNotice.textContent=error.message;authNotice.className="notice show error";}
 }
-$("signOut").addEventListener("click",async()=>{if(window.Clerk)await window.Clerk.signOut();});
+$("signOut").addEventListener("click",async()=>{if(confirm("Sign out of FAITHCITY CONNECT?")&&window.Clerk)await window.Clerk.signOut({redirectUrl:"/"});});
+$("markAllRead").addEventListener("click",async()=>{try{await api("/api/member/notifications",{method:"PATCH",body:JSON.stringify({action:"mark_all_read"})});await loadNotifications();}catch(error){empty($("notificationsList"),error.message);}});
+$("notificationsList").addEventListener("click",async event=>{const button=event.target.closest("[data-notification-read]");if(!button)return;button.disabled=true;try{await api("/api/member/notifications",{method:"PATCH",body:JSON.stringify({action:"mark_read",notificationId:button.dataset.notificationRead})});await loadNotifications();}catch(error){button.disabled=false;button.textContent=error.message;}});
 start();
 </script>
+<script>(()=>{try{const theme=localStorage.getItem("faithcity-theme")||"dark";document.documentElement.dataset.theme=theme;document.body.classList.toggle("compact-mode",localStorage.getItem("faithcity-compact")==="true");}catch{}})();</script>
 </body>
 </html>
