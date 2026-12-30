@@ -95,7 +95,7 @@ export default async function handler(req, res) {
       try {
         await client.query("BEGIN");
         const memberResult = await client.query(
-          `SELECT id, full_name, membership_number, photo_url, status
+          `SELECT id, user_id, full_name, membership_number, photo_url, status
              FROM public.memberships
             WHERE membership_number = $1
             FOR UPDATE`,
@@ -159,6 +159,22 @@ export default async function handler(req, res) {
               WHERE id = $2`,
             [newCard.id, existing.rows[0].id]
           );
+        }
+        if (member.user_id) {
+          const preferenceResult = await client.query(
+            "SELECT preferences FROM public.user_preferences WHERE user_id = $1 LIMIT 1",
+            [member.user_id]
+          );
+          const notificationPreferences = preferenceResult.rows[0]?.preferences?.notifications || {};
+          if (notificationPreferences.membershipUpdates !== false) {
+            await client.query(
+              \`INSERT INTO public.notifications (user_id, title, message, notification_type, action_url)
+               VALUES ($1, $2, $3, 'membership_update', '/membership-card.html')\`,
+              [member.user_id,
+                existing.rowCount ? "Your membership card was replaced" : "Your membership card is ready",
+                "Your digital membership card and QR verification are now available in FAITHCITY CONNECT."]
+            );
+          }
         }
         await client.query("COMMIT");
         return sendJson(res, 201, {
