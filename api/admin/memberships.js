@@ -144,8 +144,8 @@ export default async function handler(req, res) {
                 ? "Your membership application has been reviewed. Please contact the church office if you need assistance."
                 : "Your membership status has been suspended. Please contact the church office for assistance.";
             await client.query(
-              \`INSERT INTO public.notifications (user_id, title, message, notification_type, action_url)
-               VALUES ($1, $2, $3, 'membership_update', '/members.html#membership')\`,
+              `INSERT INTO public.notifications (user_id, title, message, notification_type, action_url)
+               VALUES ($1, $2, $3, 'membership_update', '/members.html#membership')`,
               [memberUserId, title, message]
             );
           }
