@@ -18,11 +18,11 @@ export default async function handler(req, res) {
 
     if (req.method === "GET") {
       const result = await pool.query(
-        \`SELECT id, title, message, notification_type, action_url, read_at, created_at
+        `SELECT id, title, message, notification_type, action_url, read_at, created_at
            FROM public.notifications
           WHERE user_id = $1
           ORDER BY created_at DESC
-          LIMIT 50\`,
+          LIMIT 50`,
         [profile.id]
       );
       return sendJson(res, 200, {
