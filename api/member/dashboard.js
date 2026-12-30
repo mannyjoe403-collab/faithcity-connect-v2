@@ -85,7 +85,7 @@ export default async function handler(req, res) {
         `SELECT id, name, service_type, service_date, start_time, end_time, description
            FROM public.services
           WHERE service_date >= CURRENT_DATE
-            AND lower(coalesce(status, '')) NOT IN ('cancelled', 'cancel')
+            AND lower(coalesce(status, '')) IN ('published', 'scheduled')
           ORDER BY service_date, start_time NULLS FIRST
           LIMIT 6`
       ),
