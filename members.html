@@ -140,7 +140,12 @@ async function loadDashboardCard(){
   if(card.photoUrl&&/^https:\/\//i.test(card.photoUrl)){photo.src=card.photoUrl;}
   else{photo.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23294968'/%3E%3Ctext x='50%25' y='58%25' font-size='36' text-anchor='middle' fill='%23f0d48c'%3E%E2%98%BA%3C/text%3E%3C/svg%3E";}
   const verifyUrl=location.origin+"/verify-card.html?token="+encodeURIComponent(card.qrToken||"");
-  if(window.QRCode&&card.qrToken)new QRCode($("dashboardMemberQr"),{text:verifyUrl,width:82,height:82,colorDark:"#102849",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  if(window.QRCode&&card.qrToken){
+   new QRCode($("dashboardMemberQr"),{text:verifyUrl,width:82,height:82,colorDark:"#102849",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  }else{
+   $("dashboardMemberQr").textContent="QR unavailable — refresh this page";
+   $("dashboardMemberQr").style.cssText="width:94px;height:94px;padding:7px;text-align:center;font-size:10px;color:#102849;display:grid;place-items:center";
+  }
  }catch(error){host.innerHTML='<div class="notice show error">'+safe(error.message||"Your digital membership card could not be loaded. Please refresh.")+'</div>';}
 }
 \nasync function loadNotifications(){
