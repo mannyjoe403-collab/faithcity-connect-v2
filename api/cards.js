@@ -168,8 +168,8 @@ export default async function handler(req, res) {
           const notificationPreferences = preferenceResult.rows[0]?.preferences?.notifications || {};
           if (notificationPreferences.membershipUpdates !== false) {
             await client.query(
-              \`INSERT INTO public.notifications (user_id, title, message, notification_type, action_url)
-               VALUES ($1, $2, $3, 'membership_update', '/membership-card.html')\`,
+              `INSERT INTO public.notifications (user_id, title, message, notification_type, action_url)
+               VALUES ($1, $2, $3, 'membership_update', '/membership-card.html')`,
               [member.user_id,
                 existing.rowCount ? "Your membership card was replaced" : "Your membership card is ready",
                 "Your digital membership card and QR verification are now available in FAITHCITY CONNECT."]
