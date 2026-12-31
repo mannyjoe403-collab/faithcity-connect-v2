@@ -97,7 +97,7 @@ body{padding-bottom:88px}
 <a href="#" class="bottom-link active"><span>⌂</span><small>Home</small></a>
 <a href="#about" class="bottom-link"><span>✦</span><small>About</small></a>
 <a href="#community" class="bottom-link"><span>♡</span><small>Community</small></a>
-<a href="#services" class="bottom-link"><span>▦</span><small>Services</small></a>
+<a href="#ads">Ads</a><a href="#services" class="bottom-link"><span>▦</span><small>Services</small></a>
 <a href="#faithcity-ai" class="bottom-link"><span>✧</span><small>AI</small></a>
 <a href="#membership" class="bottom-link"><span>＋</span><small>Join</small></a>
 <a href="/membership-card.html" class="bottom-link"><span>▣</span><small>My Card</small></a>
@@ -144,6 +144,7 @@ body{padding-bottom:88px}
 <article class="tile"><div class="number">02</div><h3>Member care</h3><p>Support a connected community through welcome, follow-up and care.</p></article>
 <article class="tile"><div class="number">03</div><h3>Attendance</h3><p>Help authorised church workers maintain accurate service attendance records.</p></article>
 </div></div></section>
+<section class="section" id="ads"><div class="wrap"><div class="section-head"><div class="eyebrow dark">Faith-friendly partnerships</div><h2>Advertisements & Christian partners</h2><p>Discover approved Christian resources, events, ministries and family-friendly businesses supporting our community.</p></div><div id="publicAdsGrid" class="grid"><article class="tile"><div class="number">FAITHCITY CONNECT</div><h3>Approved partner advertisements</h3><p>New partner announcements will appear here when approved by the church.</p></article></div><p class="copy" style="margin-top:22px">Interested in reaching the Faith City community? <a href="mailto:mychurch@rccgfaithcity.org?subject=FaithCity%20Connect%20Advertising%20Enquiry" style="color:var(--gold);font-weight:800">Advertise with us</a>. All adverts are subject to church approval.</p></div></section>
 <section class="section ai-section" id="faithcity-ai"><div class="wrap ai-layout">
 <div class="ai-intro"><div class="eyebrow dark">YOUR DIGITAL CHURCH COMPANION</div><h2>Meet <span>FaithCity AI.</span></h2><p>Have a question about Faith City or need help finding your way around FAITHCITY CONNECT? Ask our digital assistant.</p><ul><li>Get help navigating the members’ website</li><li>Ask general questions about Faith City</li><li>Explore Bible passages and Christian encouragement</li></ul><p class="ai-note">FaithCity AI is an assistant, not a replacement for pastoral care or official church guidance.</p></div>
 <div class="ai-chat-card"><div class="ai-chat-head"><div class="ai-avatar">FC</div><div><strong>FaithCity AI Assistant</strong><small><span class="online-dot"></span> Here to help</small></div><span class="ai-spark">✦</span></div>
@@ -272,6 +273,29 @@ form.addEventListener("submit",async event=>{
       if (key === "about_email" && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(value)) node.href = "mailto:" + value;
     }
   } catch (error) { console.warn("Managed church content could not be loaded; showing the published defaults."); }
+})();
+</script>
+<script>
+(async function loadApprovedAds(){
+  const root=document.getElementById("publicAdsGrid");
+  if(!root)return;
+  try{
+    const response=await fetch("/api/health?resource=public-ads",{headers:{"Accept":"application/json"}});
+    if(!response.ok)return;
+    const data=await response.json();
+    if(!data.ok||!Array.isArray(data.ads)||!data.ads.length)return;
+    root.innerHTML=data.ads.map(ad=>{
+      const title=String(ad.title||"Approved partner").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const description=String(ad.description||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const media=String(ad.media_url||"");
+      const safeMedia=/^https:\/\//i.test(media)?media:"";
+      const destination=String(ad.destination_url||"");
+      const safeDestination=/^https:\/\//i.test(destination)?destination:"";
+      const visual=safeMedia?(ad.media_type==="video"?'<video src="'+safeMedia+'" controls playsinline preload="metadata" style="width:100%;max-height:230px;object-fit:cover;border-radius:10px"></video>':'<img src="'+safeMedia+'" alt="'+title+'" loading="lazy" style="width:100%;max-height:230px;object-fit:cover;border-radius:10px">'):'';
+      const link=safeDestination?'<a class="btn secondary" href="'+safeDestination+'" target="_blank" rel="noopener noreferrer sponsored">Learn more</a>':'';
+      return '<article class="tile"><div class="number">ADVERTISEMENT · APPROVED PARTNER</div>'+visual+'<h3>'+title+'</h3><p>'+description+'</p>'+link+'</article>';
+    }).join("");
+  }catch(error){console.warn("Approved advertisements could not be loaded.");}
 })();
 </script>
 </body>
