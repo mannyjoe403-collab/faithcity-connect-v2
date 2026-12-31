@@ -1,25 +1,92 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102849"><title>My Digital Membership Card | FAITHCITY CONNECT</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102849">
+<title>My Membership Card | FAITHCITY CONNECT</title>
 <style>
-:root{--navy:#102849;--blue:#1d4775;--gold:#c9a85b;--ink:#172338;--muted:#64748b;--paper:#f4f6f9;--line:#dce3ec}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,Arial,sans-serif}.top{background:var(--navy);color:white;padding:16px 6%;display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;letter-spacing:.08em}.top a{color:white;text-decoration:none;font-size:13px}.wrap{width:min(760px,92%);margin:38px auto}.intro{text-align:center;margin-bottom:22px}.intro h1{font-size:clamp(26px,5vw,38px);margin:0 0 8px}.intro p{color:var(--muted);line-height:1.6}.panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 16px 45px #10284912}.card{max-width:600px;margin:0 auto;background:linear-gradient(135deg,#0c2340,#214d78);color:white;border-radius:20px;padding:25px;position:relative;overflow:hidden;box-shadow:0 20px 45px #1028492c}.card:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff24;border-radius:50%;right:-90px;top:-125px;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff05}.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;position:relative;z-index:1}.crest{width:43px;height:43px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:20px}.church{font-size:12px;font-weight:800;letter-spacing:.1em}.sub{font-size:9px;color:#d5dfec;letter-spacing:.16em;margin-top:4px}.goldline{height:1px;background:linear-gradient(90deg,var(--gold),#ffffff30,transparent);margin:19px 0}.memberrow{display:flex;gap:20px;align-items:center;position:relative;z-index:1}.photo{width:90px;height:105px;object-fit:cover;border-radius:10px;border:2px solid var(--gold);background:#ffffff18}.placeholder{display:grid;place-items:center;color:#e2c77f;font-size:32px}.membername{font-size:clamp(19px,4vw,25px);font-weight:850;line-height:1.2}.memberemail{font-size:11px;color:#e5edf6;margin-top:7px;overflow-wrap:anywhere}.province{font-size:8px;color:#e4c982;letter-spacing:.14em;margin-top:4px}.muted{color:#d5dfec;font-size:11px;margin-top:7px}.number{font-size:14px;font-weight:800;letter-spacing:.08em;color:#f0d48c;margin-top:12px}.card-foot{display:flex;justify-content:space-between;gap:18px;align-items:end;margin-top:22px;position:relative;z-index:1}.tag{font-size:9px;letter-spacing:.16em;color:#d5dfec}.qrbox{background:white;padding:8px;border-radius:10px;min-width:116px;min-height:116px;display:grid;place-items:center}.qrbox img,.qrbox canvas{max-width:100%;height:auto!important}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;justify-content:center}.btn{border:0;border-radius:9px;padding:12px 17px;background:var(--gold);color:#172338;font-weight:800;cursor:pointer}.btn.alt{background:var(--navy);color:white}.status{padding:14px;border-radius:10px;background:#eef3f8;color:#28415e;font-size:13px;line-height:1.6;margin:12px 0}.error{background:#fff0ee;color:#9c2f25}.formrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.formrow input{flex:1;min-width:210px;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit}.hide{display:none!important}#authMount{min-height:160px}.foot{text-align:center;color:var(--muted);font-size:12px;margin:25px 0}@media print{body{background:white}.top,.intro,.actions,.staff,.foot{display:none!important}.wrap{width:100%;margin:0}.panel{border:0;box-shadow:none;padding:0}.card{box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
-</style></head><body>
-<header class="top"><div class="brand">✦ FAITHCITY CONNECT</div><a href="/">Back to home</a></header>
-<main class="wrap"><div class="intro"><h1>Digital Membership Card</h1><p>Your secure Faith City membership identity.</p></div>
-<section class="panel"><div id="status" class="status">Connecting to your secure FaithCity account…</div><div id="cardArea" class="hide"><article class="card"><div class="card-head"><div style="display:flex;gap:11px;align-items:center"><img class="crest" src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Rccg_logo.png" alt="RCCG logo" style="object-fit:contain;background:#fff;padding:3px"><div><div class="church">RCCG FAITH CITY</div><div class="province">LAGOS PROVINCE 5 · ZONE 1</div><div class="sub">FAITHCITY CONNECT · MEMBERSHIP CARD</div></div></div><div class="tag">FAITHCITY<br>CONNECT</div></div><div class="goldline"></div><div class="memberrow"><img id="memberPhoto" class="photo placeholder" alt="Member photograph"><div><div class="tag">MEMBER NAME</div><div id="memberName" class="membername"></div><div id="memberEmail" class="memberemail"></div><div class="muted">Every Member Matters. Every Presence Counts.</div><div id="memberNumber" class="number"></div></div></div><div class="card-foot"><div><div class="tag">MEMBERSHIP STATUS</div><div style="font-weight:800;margin-top:6px">APPROVED MEMBER</div><div id="issued" class="muted"></div></div><div id="qr" class="qrbox" aria-label="Secure membership QR code"></div></div></article><div class="actions"><button class="btn" id="printBtn" type="button">Print / Save Card</button><button class="btn alt" id="refreshBtn" type="button">Refresh Card</button></div></div>
-
-<div id="authMount" class="hide"></div></section><p class="foot">FAITHCITY CONNECT · RCCG FAITH CITY<br><span style="font-size:10px">RCCG emblem by Abolajiadeola, Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Rccg_logo.png" target="_blank" rel="noopener">Wikimedia Commons · CC BY-SA 4.0</a></span></p></main>
+:root{--navy:#102849;--navy2:#183b63;--gold:#d1ae62;--white:#fff;--muted:#d9e2ed}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f7;color:#172338;font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.top{background:#0b1e36;color:white;padding:14px clamp(16px,5vw,60px);display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:900;letter-spacing:.09em;font-size:13px}.top a{color:#fff;text-decoration:none;font-size:12px}
+.wrap{width:min(900px,94%);margin:32px auto}.intro{text-align:center;margin:0 0 22px}.intro h1{margin:0 0 7px;font-size:clamp(25px,5vw,36px);color:#142c49}.intro p{margin:0;color:#68788b;font-size:14px}
+.panel{background:#fff;border:1px solid #e0e6ed;border-radius:20px;padding:clamp(12px,3vw,25px);box-shadow:0 18px 55px #10284912}
+.status{padding:14px;border-radius:11px;background:#edf3f9;color:#28415e;font-size:13px;line-height:1.6}.status.error{background:#fff0ee;color:#9c2f25}
+.hide{display:none!important}
+.member-card{width:100%;max-width:760px;aspect-ratio:1.586;margin:auto;position:relative;overflow:hidden;border-radius:18px;padding:clamp(15px,3vw,27px);color:white;background:linear-gradient(122deg,#0a1f39 0%,#15385f 58%,#0c2748 100%);box-shadow:0 22px 48px #10284940;isolation:isolate}
+.member-card:before{content:"";position:absolute;z-index:-1;width:54%;aspect-ratio:1;border:1px solid #d9bd7738;border-radius:50%;right:-17%;top:-48%;box-shadow:0 0 0 22px #d9bd7710,0 0 0 48px #d9bd7709,0 0 0 76px #d9bd7706}
+.member-card:after{content:"";position:absolute;z-index:-1;inset:auto -8% -48% 30%;height:70%;background:radial-gradient(ellipse,#d4b56a24,transparent 68%);pointer-events:none}
+.card-head{display:flex;align-items:center;gap:12px;min-height:clamp(36px,7vw,58px)}
+.logo{width:clamp(37px,7vw,58px);height:clamp(37px,7vw,58px);object-fit:contain;background:#fff;border:2px solid var(--gold);border-radius:50%;padding:3px;flex:none}
+.heading{min-width:0}.church{font-size:clamp(10px,1.8vw,15px);font-weight:900;letter-spacing:.12em;line-height:1.25}.province{font-size:clamp(7px,1.15vw,9px);letter-spacing:.16em;color:#e8cd8d;margin-top:4px}.sub{font-size:clamp(7px,1.15vw,9px);letter-spacing:.18em;color:#d9e2ed;margin-top:4px}
+.card-label{margin-left:auto;text-align:right;font-size:clamp(7px,1.15vw,9px);font-weight:800;letter-spacing:.2em;color:#e8cd8d;line-height:1.6;flex:none}
+.gold-rule{height:1px;background:linear-gradient(90deg,#d9b96e,#ffffff40,transparent);margin:clamp(9px,2vw,17px) 0}
+.body-row{display:grid;grid-template-columns:clamp(68px,13vw,116px) minmax(0,1fr) clamp(75px,14vw,120px);gap:clamp(10px,2.3vw,22px);align-items:center}
+.photo{width:100%;aspect-ratio: .84;object-fit:cover;border:2px solid var(--gold);border-radius:9px;background:#25415f}
+.details{min-width:0}.eyebrow{font-size:clamp(7px,1.05vw,9px);letter-spacing:.18em;color:#d9c080;font-weight:800}.name{font-size:clamp(14px,2.8vw,25px);font-weight:900;line-height:1.12;margin:5px 0 6px;overflow-wrap:anywhere}.email{font-size:clamp(8px,1.3vw,11px);color:#e5edf6;overflow-wrap:anywhere;line-height:1.3}.motto{font-size:clamp(7px,1.1vw,9px);color:#cbd8e6;margin-top:7px}.number{font-size:clamp(10px,1.7vw,15px);font-weight:900;letter-spacing:.1em;color:#f0d58f;margin-top:9px}
+.qr-area{display:flex;flex-direction:column;align-items:center;gap:5px}.qrbox{width:100%;aspect-ratio:1;background:white;border:4px solid white;border-radius:8px;display:grid;place-items:center;padding:2px;overflow:hidden}.qrbox img,.qrbox canvas{max-width:100%;max-height:100%;width:100%!important;height:auto!important;object-fit:contain}.qr-caption{text-align:center;font-size:clamp(6px,1vw,8px);letter-spacing:.12em;color:#e8cd8d;font-weight:800}
+.card-foot{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-top:clamp(9px,2vw,17px)}.status-label{font-size:clamp(7px,1.1vw,9px);letter-spacing:.16em;color:#d9c080;font-weight:800}.status-value{font-size:clamp(9px,1.5vw,12px);font-weight:900;margin-top:4px}.issued{font-size:clamp(7px,1.1vw,9px);color:#cbd8e6;margin-top:3px}.seal{border:1px solid #d9bd77;border-radius:50%;width:clamp(32px,6vw,48px);height:clamp(32px,6vw,48px);display:grid;place-items:center;color:#f0d58f;font-size:clamp(14px,2.5vw,20px);flex:none}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:9px;padding:12px 18px;background:#c9a85b;color:#14263d;font-weight:850;cursor:pointer}.btn.alt{background:#102849;color:white}
+.foot{text-align:center;color:#7a8795;font-size:11px;margin:22px 0}
+@media(max-width:480px){.wrap{width:96%;margin:20px auto}.panel{padding:8px;border-radius:13px}.member-card{border-radius:12px;padding:12px}.body-row{gap:8px}.card-head{gap:8px}.card-label{letter-spacing:.1em}.gold-rule{margin:8px 0}.card-foot{margin-top:8px}}
+@media print{@page{size:landscape;margin:8mm}body{background:white}.top,.intro,.actions,.foot{display:none!important}.wrap{width:100%;margin:0}.panel{padding:0;border:0;box-shadow:none}.member-card{width:100%;max-width:100%;box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">✦ FAITHCITY CONNECT</div><a href="/members.html">Back to dashboard</a></header>
+<main class="wrap">
+<div class="intro"><h1>Your Membership Card</h1><p>Your Faith City identity, beautifully connected.</p></div>
+<section class="panel">
+<div id="status" class="status">Connecting securely to your FaithCity account…</div>
+<div id="cardArea" class="hide">
+<article class="member-card" aria-label="FAITHCITY CONNECT membership card">
+<div class="card-head">
+<img class="logo" src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Rccg_logo.png" alt="Official RCCG logo">
+<div class="heading"><div class="church">RCCG FAITH CITY</div><div class="province">LAGOS PROVINCE 5 · ZONE 1</div><div class="sub">FAITHCITY CONNECT · MEMBERSHIP CARD</div></div>
+<div class="card-label">EVERY MEMBER<br>MATTERS</div>
+</div>
+<div class="gold-rule"></div>
+<div class="body-row">
+<img id="memberPhoto" class="photo" alt="Member photograph">
+<div class="details"><div class="eyebrow">OFFICIAL MEMBER</div><div id="memberName" class="name"></div><div id="memberEmail" class="email"></div><div class="motto">Every Member Matters. Every Presence Counts.</div><div id="memberNumber" class="number"></div></div>
+<div class="qr-area"><div id="qr" class="qrbox" aria-label="Secure membership verification QR code"></div><div class="qr-caption">SCAN TO VERIFY</div></div>
+</div>
+<div class="gold-rule"></div>
+<div class="card-foot"><div><div class="status-label">MEMBERSHIP STATUS</div><div class="status-value">APPROVED MEMBER</div><div id="issued" class="issued"></div></div><div class="seal" aria-label="FaithCity member seal">✦</div></div>
+</article>
+<div class="actions"><button class="btn" id="printBtn" type="button">Print / Save Card</button><button class="btn alt" id="refreshBtn" type="button">Refresh Card</button></div>
+</div>
+<div id="authMount" class="hide"></div>
+</section>
+<p class="foot">FAITHCITY CONNECT · RCCG FAITH CITY</p>
+</main>
 <script crossorigin="anonymous" src="https://quiet-bluegill-3789.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script crossorigin="anonymous" data-clerk-publishable-key="pk_test_cXVpZXQtYmx1ZWdpbGwtMzc4OS5jbGVyay5hY2NvdW50cy5kZXYk" src="https://quiet-bluegill-3789.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const statusBox=document.getElementById("status"),cardArea=document.getElementById("cardArea"),authMount=document.getElementById("authMount");
-let currentToken="";
-function status(message,error=false){statusBox.textContent=message;statusBox.className="status"+(error?" error":"");}
-function renderCard(card){currentToken=card.qrToken;document.getElementById("memberName").textContent=card.fullName;document.getElementById("memberNumber").textContent=card.membershipNumber;document.getElementById("memberEmail").textContent=card.email||"Account email unavailable";document.getElementById("issued").textContent="Issued "+new Date(card.issuedAt).toLocaleDateString();const photo=document.getElementById("memberPhoto");if(card.photoUrl&&/^https:\/\//i.test(card.photoUrl)){photo.src=card.photoUrl;photo.classList.remove("placeholder");}else{photo.removeAttribute("src");photo.alt="No member photo supplied";photo.classList.add("placeholder");photo.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='105'%3E%3Crect width='100%25' height='100%25' fill='%232b4d70'/%3E%3Ctext x='50%25' y='55%25' font-size='34' text-anchor='middle' fill='%23e2c77f'%3E%E2%98%BA%3C/text%3E%3C/svg%3E";}document.getElementById("qr").innerHTML="";const verifyUrl=location.origin+"/verify-card.html?token="+encodeURIComponent(currentToken);if(window.QRCode)new QRCode(document.getElementById("qr"),{text:verifyUrl,width:100,height:100,colorDark:"#102849",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});else document.getElementById("qr").textContent="QR unavailable";cardArea.classList.remove("hide");statusBox.classList.add("hide");}
+function showStatus(message,error=false){statusBox.textContent=message;statusBox.className="status"+(error?" error":"");statusBox.classList.remove("hide");}
+function renderCard(card){
+ document.getElementById("memberName").textContent=card.fullName||"FaithCity Member";
+ document.getElementById("memberNumber").textContent=card.membershipNumber||"";
+ document.getElementById("memberEmail").textContent=card.email||"Account email unavailable";
+ document.getElementById("issued").textContent=card.issuedAt?"Issued "+new Date(card.issuedAt).toLocaleDateString():"";
+ const photo=document.getElementById("memberPhoto");
+ if(card.photoUrl&&/^https:\/\//i.test(card.photoUrl)){photo.src=card.photoUrl;photo.style.visibility="visible";}
+ else{photo.removeAttribute("src");photo.style.visibility="hidden";photo.alt="Member photograph pending";}
+ const qr=document.getElementById("qr");qr.innerHTML="";
+ const verifyUrl=location.origin+"/verify-card.html?token="+encodeURIComponent(card.qrToken||"");
+ if(card.qrToken&&window.QRCode){new QRCode(qr,{text:verifyUrl,width:180,height:180,colorDark:"#102849",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});}
+ else{qr.textContent="QR unavailable";}
+ cardArea.classList.remove("hide");statusBox.classList.add("hide");
+}
 async function getToken(){const token=await Clerk.session.getToken();if(!token)throw new Error("Your session has expired. Please sign in again.");return token;}
 async function api(path,method="GET",body){const token=await getToken();const response=await fetch(path,{method,headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"Request failed");return data;}
-async function loadCard(){try{const data=await api("/api/cards");renderCard(data.card);}catch(e){cardArea.classList.add("hide");status(e.message,true);}}
-async function sync(){const u=Clerk.user;const fullName=[u.firstName,u.lastName].filter(Boolean).join(" ")||u.primaryEmailAddress?.emailAddress||"FaithCity member";await api("/api/me","POST",{fullName,email:u.primaryEmailAddress?.emailAddress||"",phone:u.primaryPhoneNumber?.phoneNumber||""});await loadCard();}
-document.getElementById("printBtn").addEventListener("click",()=>window.print());document.getElementById("refreshBtn").addEventListener("click",loadCard);
-(async()=>{try{if(!window.Clerk)throw new Error("Secure sign-in did not load. Refresh this page.");await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});if(Clerk.user){await sync();}else{status("Please sign in to view your membership card.");authMount.classList.remove("hide");Clerk.mountSignIn(authMount);Clerk.addListener(async({user})=>{if(user){authMount.classList.add("hide");try{await sync();}catch(e){status(e.message,true);}}});}}catch(e){status(e.message,true);}})();
-</script></body></html>
+async function loadCard(){try{const data=await api("/api/cards");renderCard(data.card);}catch(error){cardArea.classList.add("hide");showStatus(error.message,true);}}
+async function sync(){const user=Clerk.user;const email=user.primaryEmailAddress?.emailAddress||"";const fullName=[user.firstName,user.lastName].filter(Boolean).join(" ")||email||"FaithCity member";await api("/api/me","POST",{fullName,email,phone:user.primaryPhoneNumber?.phoneNumber||""});await loadCard();}
+document.getElementById("printBtn").addEventListener("click",()=>window.print());
+document.getElementById("refreshBtn").addEventListener("click",loadCard);
+(async()=>{try{if(!window.Clerk)throw new Error("Secure sign-in did not load. Please refresh.");await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});if(Clerk.user){await sync();}else{showStatus("Please sign in to view your membership card.");authMount.classList.remove("hide");Clerk.mountSignIn(authMount);Clerk.addListener(async({user})=>{if(user){authMount.classList.add("hide");try{await sync();}catch(error){showStatus(error.message,true);}}});}}catch(error){showStatus(error.message,true);}})();
+</script>
+</body></html>
