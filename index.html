@@ -192,9 +192,10 @@ const authUser=document.getElementById("authUser");
 const authUserLabel=document.getElementById("authUserLabel");
 let authMode="sign-in";
 let mountedAuthMode="";
+let authFlowStarted=false;
 function showAuthError(message){authError.textContent=message;authError.classList.add("show");}
 function hideAuthError(){authError.textContent="";authError.classList.remove("show");}
-function openAuth(mode){if(!window.Clerk){showAuthError("Secure sign-in is loading. Please try again in a moment.");authBackdrop.classList.add("open");return;}authMode=mode;authBackdrop.classList.add("open");hideAuthError();if(mountedAuthMode!==mode){try{if(mountedAuthMode==="sign-in")window.Clerk.unmountSignIn(authMount);if(mountedAuthMode==="sign-up")window.Clerk.unmountSignUp(authMount);}catch{}authMount.innerHTML="";if(mode==="sign-up")window.Clerk.mountSignUp(authMount);else window.Clerk.mountSignIn(authMount);mountedAuthMode=mode;}}
+function openAuth(mode){if(!window.Clerk){showAuthError("Secure sign-in is loading. Please try again in a moment.");authBackdrop.classList.add("open");return;}authFlowStarted=true;authMode=mode;authBackdrop.classList.add("open");hideAuthError();if(mountedAuthMode!==mode){try{if(mountedAuthMode==="sign-in")window.Clerk.unmountSignIn(authMount);if(mountedAuthMode==="sign-up")window.Clerk.unmountSignUp(authMount);}catch{}authMount.innerHTML="";if(mode==="sign-up")window.Clerk.mountSignUp(authMount);else window.Clerk.mountSignIn(authMount);mountedAuthMode=mode;}}
 function closeAuth(){authBackdrop.classList.remove("open");}
 authOpen.addEventListener("click",()=>openAuth("sign-in"));
 authCreate.addEventListener("click",()=>openAuth("sign-up"));
@@ -216,6 +217,7 @@ async function syncFaithCityAccount(){
  authUser.classList.remove("hide");authUser.style.display="flex";
  authOpen.classList.add("hide");authCreate.classList.add("hide");
  closeAuth();
+ if(authFlowStarted){authFlowStarted=false;window.location.assign("/members.html#membership");return;}
 }
 (async()=>{
  try{

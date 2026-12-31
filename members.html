@@ -47,6 +47,8 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 @keyframes fcBeamRight{to{transform:translateX(-32px) rotate(-15deg)}}
 @media(prefers-reduced-motion:reduce){.cinematic-atmosphere *,.cinematic-atmosphere:before,.cinematic-atmosphere:after{animation:none!important}}
 [data-theme="light"]{color-scheme:light;--bg:#f3f8f4;--panel:#fff;--panel2:#e8f2ea;--line:#d4e3d8;--text:#173421;--muted:#607365;--gold:#8c6b28;--green:#287747}[data-theme="light"] body{background:#f3f8f4;color:#173421}[data-theme="light"] .card,[data-theme="light"] .auth,[data-theme="light"] .profile-chip{background:#fff;border-color:#d4e3d8}[data-theme="light"] .drawer{background:linear-gradient(160deg,#f7fbf8,#e8f2ea);color:#173421;border-color:#d4e3d8}[data-theme="light"] .drawer a,[data-theme="light"] .drawer button.drawer-signout{color:#173421}[data-theme="light"] .cinematic-atmosphere{opacity:.12}.compact-mode .card{padding:14px}.notification-action{margin-top:8px;border:1px solid #31513c;background:#132b1c;color:#c5e7cb;border-radius:8px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}
+
+.digital-card-wrap{margin-top:22px}.member-digital-card{position:relative;overflow:hidden;border:1px solid #c9a85b;border-radius:18px;padding:20px;background:linear-gradient(135deg,#0b1e38,#173e68 62%,#0c2340);color:#fff;box-shadow:0 18px 44px #0005;max-width:650px}.member-digital-card:after{content:"";position:absolute;width:250px;height:250px;border:1px solid #ffffff20;border-radius:50%;right:-95px;top:-135px;box-shadow:0 0 0 32px #ffffff08,0 0 0 65px #ffffff05;pointer-events:none}.mdc-head,.mdc-body,.mdc-foot{position:relative;z-index:1}.mdc-head{display:flex;align-items:center;gap:12px;border-bottom:1px solid #c9a85b99;padding-bottom:14px}.mdc-logo{width:48px;height:48px;border-radius:50%;background:#fff;object-fit:contain;padding:3px;flex:none}.mdc-brand{font-weight:900;letter-spacing:.09em;font-size:13px}.mdc-sub{font-size:9px;letter-spacing:.13em;color:#d9e4f1;margin-top:3px}.mdc-connect{margin-left:auto;text-align:right;font-size:9px;letter-spacing:.12em;color:#f0d48c;font-weight:900}.mdc-body{display:flex;align-items:center;gap:16px;padding:18px 0}.mdc-photo{width:84px;height:100px;object-fit:cover;border:2px solid #c9a85b;border-radius:9px;background:#294968;flex:none}.mdc-name{font-size:clamp(18px,4vw,24px);font-weight:900;line-height:1.15;overflow-wrap:anywhere}.mdc-label{font-size:9px;letter-spacing:.16em;color:#d9e4f1}.mdc-number{color:#f0d48c;font-weight:900;letter-spacing:.08em;margin-top:9px;font-size:13px}.mdc-foot{display:flex;align-items:end;justify-content:space-between;gap:12px}.mdc-motto{font-size:9px;color:#d9e4f1;max-width:210px;line-height:1.5}.mdc-qr{background:#fff;border-radius:9px;padding:6px;width:94px;height:94px;display:grid;place-items:center}.mdc-qr img,.mdc-qr canvas{max-width:100%;height:auto!important}.mdc-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.mdc-actions a{display:inline-block;border-radius:9px;padding:10px 14px;background:#c9a85b;color:#14243a;text-decoration:none;font-weight:850;font-size:11px}.mdc-actions a.secondary{background:#102849;border:1px solid #c9a85b;color:#fff}@media(max-width:480px){.member-digital-card{padding:15px}.mdc-logo{width:40px;height:40px}.mdc-photo{width:70px;height:88px}.mdc-qr{width:82px;height:82px}.mdc-connect{font-size:8px}}
 </style>
 </head>
 <body>
@@ -71,7 +73,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 </aside>
 <div class="worship-mark one" aria-hidden="true">✝</div><div class="worship-mark two" aria-hidden="true">✝</div>
 <main class="wrap">
-<section id="authGate" class="auth"><div class="eyebrow">Member access</div><h1>Your FaithCity dashboard</h1><p>Sign in with the account you use for FAITHCITY CONNECT to view your personal membership information.</p><div id="authNotice" class="notice" role="status"></div><div id="clerkMount"></div><p class="small">New to FaithCity Connect? Create an account from the main website, then return here to sign in.</p></section>
+<section id="authGate" class="auth"><div class="eyebrow">Member access</div><h1>Your FaithCity dashboard</h1><p>Sign in with the account you use for FAITHCITY CONNECT to view your personal membership information.</p><div id="authNotice" class="notice" role="status"></div><div id="clerkMount"></div><p class="small">New to FaithCity Connect? Create your account on the main website. Your FC Number and digital membership card will be created automatically.</p></section>
 <section id="dashboard" hidden>
 <div class="hero"><div><div class="eyebrow">Every Member Matters. Every Presence Counts.</div><h1>Member dashboard</h1><p>Your personal space for membership, church updates and your journey with the Faith City family.</p></div><div class="profile-chip"><div class="avatar" id="avatar">FC</div><div><strong id="profileName">FaithCity member</strong><small id="profileEmail">Signed in securely</small></div></div></div>
 <div class="grid">
@@ -83,13 +85,13 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opac
 <section class="card section" id="notifications"><div class="section-head"><div><h2>Notifications</h2><p>Updates sent to your FaithCity account.</p></div><button class="primary" id="markAllRead" type="button">Mark all as read</button></div><div id="notificationsList" class="empty">Loading notifications…</div></section>
 <section class="card section" id="services"><div class="section-head"><div><h2>Upcoming services & programmes</h2><p>Published dates and details from the church calendar.</p></div><span class="eyebrow">05</span></div><div id="servicesList" class="empty">Loading church calendar…</div></section>
 <section class="card section" id="announcements"><div class="section-head"><div><h2>Church announcements</h2><p>Updates shared with the FaithCity community.</p></div><span class="eyebrow">06</span></div><div id="announcementsList" class="empty">Loading announcements…</div></section>
-<section class="card section full"><div class="section-head"><div><h2>Need help?</h2><p>FaithCity AI can help with general questions and finding your way around the platform.</p></div></div><a class="primary" href="/#faithcity-ai">Open FaithCity AI</a><a class="primary" href="/#membership">Membership support</a></section>
+<section class="card section full"><div class="section-head"><div><h2>Need help?</h2><p>FaithCity AI can help with general questions and finding your way around the platform.</p></div></div><a class="primary" href="/#faithcity-ai">Open FaithCity AI</a><a class="primary" href="/support.html">Membership support</a></section>
 </div>
 </section>
-<p class="foot">FAITHCITY CONNECT · BUILT WITH PROMISE · Your personal details are shown only after secure sign-in.</p>
+<p class="foot">FAITHCITY CONNECT · BUILT WITH PROMISE · Your personal details are shown only after secure sign-in.<br><span style="font-size:10px">RCCG emblem by Abolajiadeola, <a href="https://commons.wikimedia.org/wiki/File:Rccg_logo.png" target="_blank" rel="noopener">Wikimedia Commons · CC BY-SA 4.0</a>.</span></p>
 </main>
 
-<script crossorigin="anonymous" src="https://quiet-bluegill-3789.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>\n<script crossorigin="anonymous" src="https://quiet-bluegill-3789.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js" type="text/javascript"></script>
 <script crossorigin="anonymous" data-clerk-publishable-key="pk_test_cXVpZXQtYmx1ZWdpbGwtMzc4OS5jbGVyay5hY2NvdW50cy5kZXYk" src="https://quiet-bluegill-3789.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" type="text/javascript"></script>
 <script>
 
@@ -115,10 +117,10 @@ function render(data){
  $("avatar").textContent=name.split(/\s+/).slice(0,2).map(x=>x[0]||"").join("").toUpperCase()||"FC";
  $("signOut").hidden=false;
  const pill=$("statusPill");
- if(!m){pill.className="pill missing";pill.textContent="Not linked";$("statusTitle").textContent="Membership not linked yet";$("statusText").textContent="If you have already submitted a registration, a church representative must review it and securely link it to your sign-in account. We never match accounts using phone or email alone.";empty($("membershipContent"),"No membership record is linked to this sign-in account yet. You can still use your account and return here after the church completes the secure review and linking process.");}
+ if(!m){pill.className="pill missing";pill.textContent="Preparing";$("statusTitle").textContent="Preparing your membership";$("statusText").textContent="Your FC Number and digital card are being created for your account. Refresh this page in a moment.";empty($("membershipContent"),"Your membership card is being prepared. Please refresh this page shortly.");}
  else{
   const status=String(m.status||"pending").toLowerCase();pill.className="pill "+(status==="approved"?"":"pending");pill.textContent=status.replaceAll("_"," ");$("statusTitle").textContent=status==="approved"?"Your membership is active":status==="pending"?"Application awaiting review":"Membership "+status;$("statusText").textContent=status==="approved"?"Your membership record is linked to this account. Thank you for being part of the Faith City family.":"Your membership record is linked. The church team will update its status after the review process.";
-  const cardAction=status==="approved"?'<a class="primary" href="/membership-card.html">View my membership card & QR</a>':'<p class="small muted">Your digital membership card and FC number will appear here automatically after membership approval.</p>';
+  const cardAction=status==="approved"?'<div id="dashboardDigitalCard" class="digital-card-wrap"><div class="empty">Preparing your digital membership card…</div></div><div class="mdc-actions"><a href="/membership-card.html">Open printable card</a></div>':'<p class="small muted">Your membership card is not available. Please contact Faith City for assistance.</p>';
   $("membershipContent").className="";
   $("membershipContent").innerHTML='<div class="eyebrow">Membership number</div><div class="member-number">'+safe(m.membershipNumber||"Pending assignment")+'</div><div class="info-grid"><div class="info"><label>Full name</label><strong>'+safe(m.fullName||name)+'</strong></div><div class="info"><label>Member status</label><strong>'+safe(status)+'</strong></div><div class="info"><label>Member category</label><strong>'+safe(m.memberCategory||"Not specified")+'</strong></div><div class="info"><label>Preferred service</label><strong>'+safe(m.preferredService||"Not specified")+'</strong></div><div class="info"><label>Joined on</label><strong>'+safe(date(m.joinedOn))+'</strong></div><div class="info"><label>Contact email</label><strong>'+safe(m.email||p.email||"Not provided")+'</strong></div></div>'+cardAction;
  }
@@ -128,6 +130,25 @@ function render(data){
  renderList("servicesList",data.upcomingServices||[],s=>'<div class="item"><strong>'+safe(s.name)+'</strong><p>'+safe(s.service_type||"Church programme")+' · '+safe(date(s.service_date))+(s.start_time?" · "+safe(time(s.start_time)):"")+(s.end_time?"–"+safe(time(s.end_time)):"")+'</p>'+(s.description?'<small>'+safe(s.description)+'</small>':"")+'</div>',"No upcoming services have been published in the digital calendar yet. Please confirm service times with the church office.");
  renderList("announcementsList",data.announcements||[],a=>'<div class="item"><p>'+safe(a.body)+'</p><small>'+safe(date(a.created_at))+'</small></div>',"No community announcements have been published here yet.");
 }
+
+async function loadDashboardCard(){
+ const host=$("dashboardDigitalCard");if(!host)return;
+ try{
+  const result=await api("/api/cards");const card=result.card||{};
+  host.innerHTML='<article class="member-digital-card"><div class="mdc-head"><img class="mdc-logo" src="https://upload.wikimedia.org/wikipedia/commons/9/9b/Rccg_logo.png" alt="RCCG logo"><div><div class="mdc-brand">RCCG · FAITH CITY</div><div class="mdc-sub">OFFICIAL DIGITAL MEMBERSHIP CARD</div></div><div class="mdc-connect">FAITHCITY<br>CONNECT</div></div><div class="mdc-body"><img class="mdc-photo" id="dashboardMemberPhoto" alt="Member photograph"><div><div class="mdc-label">MEMBER NAME</div><div class="mdc-name">'+safe(card.fullName||"FaithCity member")+'</div><div class="mdc-number">'+safe(card.membershipNumber||"")+'</div></div></div><div class="mdc-foot"><div class="mdc-motto">Every Member Matters.<br>Every Presence Counts.</div><div class="mdc-qr" id="dashboardMemberQr" aria-label="Membership verification QR code"></div></div></article>';
+  const photo=$("dashboardMemberPhoto");
+  if(card.photoUrl&&/^https:\/\//i.test(card.photoUrl)){photo.src=card.photoUrl;}
+  else{photo.src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23294968'/%3E%3Ctext x='50%25' y='58%25' font-size='36' text-anchor='middle' fill='%23f0d48c'%3E%E2%98%BA%3C/text%3E%3C/svg%3E";}
+  const verifyUrl=location.origin+"/verify-card.html?token="+encodeURIComponent(card.qrToken||"");
+  if(window.QRCode&&card.qrToken){
+   new QRCode($("dashboardMemberQr"),{text:verifyUrl,width:82,height:82,colorDark:"#102849",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  }else{
+   $("dashboardMemberQr").textContent="QR unavailable — refresh this page";
+   $("dashboardMemberQr").style.cssText="width:94px;height:94px;padding:7px;text-align:center;font-size:10px;color:#102849;display:grid;place-items:center";
+  }
+ }catch(error){host.innerHTML='<div class="notice show error">'+safe(error.message||"Your digital membership card could not be loaded. Please refresh.")+'</div>';}
+}
+
 async function loadNotifications(){
  try{
   const result=await api("/api/member/notifications");
@@ -140,7 +161,7 @@ async function loadDashboard(){
   const user=window.Clerk.user;if(!user)throw new Error("Please sign in to view your dashboard.");
   const fullName=[user.firstName,user.lastName].filter(Boolean).join(" ")||user.username||user.primaryEmailAddress?.emailAddress||"FaithCity member";
   await api("/api/me",{method:"POST",body:JSON.stringify({fullName,email:user.primaryEmailAddress?.emailAddress||"",phone:user.primaryPhoneNumber?.phoneNumber||""})});
-  const data=await api("/api/member/dashboard");render(data);authGate.hidden=true;dashboard.hidden=false;await loadNotifications();
+  const data=await api("/api/member/dashboard");render(data);authGate.hidden=true;dashboard.hidden=false;await loadDashboardCard();await loadNotifications();
  }catch(error){authNotice.textContent=error.message;authNotice.className="notice show error";authGate.hidden=false;dashboard.hidden=true;}
 }
 async function start(){
