@@ -51,7 +51,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
         contents: [{ role: "user", parts: [{ text: message }] }],
-        generationConfig: { maxOutputTokens: 280, temperature: 0.45, candidateCount: 1 }
+        generationConfig: { maxOutputTokens: 200, candidateCount: 1, thinkingConfig: { thinkingLevel: "MINIMAL" } }
       }),
       signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS)
     });
