@@ -15,7 +15,8 @@ const roles={
  logs:["super_admin","church_admin"],
  visitors:["super_admin","church_admin","pastor","follow_up_officer"],
  units:["super_admin","church_admin","pastor","unit_leader"],
- photos:["super_admin","church_admin","registration_officer"]
+ photos:["super_admin","church_admin","registration_officer"],
+ website:["super_admin","church_admin"], ads:["super_admin","church_admin"], ai:["super_admin","church_admin"], analytics:["super_admin","church_admin","pastor"]
 };
 async function access(pool,subject,section){
  const r=await pool.query("SELECT id,full_name,role,is_active FROM public.user_profiles WHERE auth_subject=$1 LIMIT 1",[subject]);
@@ -29,6 +30,7 @@ export async function handleAdminConsole(req,res,identity,pool){
   const action=clean(req.method==="GET"?req.query?.section:req.body?.action,40);
   const section=req.method==="GET"?action:({
    service_create:"services",recurring_generate:"services",session_open:"services",session_close:"services",
+   website_content_save:"website",ad_save:"ads",ad_toggle:"ads",ai_setting_save:"ai"
    announcement_create:"announcements",setting_update:"settings",
    photo_assign:"photos",unit_create:"units",role_assign:"staff"
   })[action];
@@ -52,6 +54,27 @@ export async function handleAdminConsole(req,res,identity,pool){
      pool.query("SELECT setting_value FROM public.church_settings WHERE setting_key='recurring_service_schedule' LIMIT 1")
     ]);
     return sendJson(res,200,{ok:true,services:r.rows,recurringSchedule:schedule.rows[0]?.setting_value||{items:[]}});
+   }
+   if(section==="website"){
+    const r=await pool.query("SELECT setting_key,setting_value,updated_at FROM public.church_settings WHERE setting_key LIKE 'site_content:%' ORDER BY setting_key");
+    return sendJson(res,200,{ok:true,content:r.rows});
+   }
+   if(section==="ads"){
+    const r=await pool.query("SELECT id,title,description,media_url,media_type,destination_url,active,starts_at,ends_at,sort_order,created_at FROM public.advertisements ORDER BY sort_order,created_at DESC");
+    return sendJson(res,200,{ok:true,ads:r.rows});
+   }
+   if(section==="ai"){
+    const r=await pool.query("SELECT setting_key,setting_value,updated_at FROM public.church_settings WHERE setting_key LIKE 'faithcity_ai:%' ORDER BY setting_key");
+    return sendJson(res,200,{ok:true,settings:r.rows});
+   }
+   if(section==="analytics"){
+    const [events,types,ads,registrations]=await Promise.all([
+     pool.query("SELECT count(*)::int total,count(*) FILTER(WHERE created_at>=now()-interval '30 days')::int last_30_days,count(DISTINCT user_id)::int unique_users FROM public.activity_events"),
+     pool.query("SELECT event_type,count(*)::int total FROM public.activity_events WHERE created_at>=now()-interval '30 days' GROUP BY event_type ORDER BY total DESC LIMIT 20"),
+     pool.query("SELECT count(*) FILTER(WHERE event_type='ad_impression')::int impressions,count(*) FILTER(WHERE event_type='ad_click')::int clicks FROM public.activity_events WHERE created_at>=now()-interval '30 days'"),
+     pool.query("SELECT count(*)::int total,count(*) FILTER(WHERE created_at>=now()-interval '30 days')::int last_30_days FROM public.memberships")
+    ]);
+    return sendJson(res,200,{ok:true,events:events.rows[0],types:types.rows,ads:ads.rows[0],registrations:registrations.rows[0],trackingNote:"Metrics reflect events currently recorded. Missing event instrumentation is not estimated."});
    }
    if(section==="staff"){
     const r=await pool.query("SELECT id,full_name,email,phone,role,is_active,last_login_at,created_at FROM public.user_profiles WHERE role<>'member' ORDER BY role,full_name LIMIT 200");
@@ -127,6 +150,38 @@ export async function handleAdminConsole(req,res,identity,pool){
    `,[JSON.stringify(items),staff.id]);
    await pool.query("INSERT INTO public.audit_logs(actor_user_id,action,entity_type,after_data) VALUES($1,'recurring_services_generated','service_schedule',$2::jsonb)",[staff.id,JSON.stringify({created:generated.rowCount,days:90})]);
    return sendJson(res,200,{ok:true,created:generated.rowCount,services:generated.rows,message:generated.rowCount+" upcoming service records generated. Existing records were preserved."});
+  }
+  if(action==="website_content_save"){
+   const key=clean(req.body?.key,80),value=req.body?.value;
+   if(!/^[a-z0-9_-]{2,80}$/.test(key)||value===undefined)return sendJson(res,400,{ok:false,error:"Enter a valid website content key and value."});
+   const json=JSON.stringify(value);
+   await pool.query("INSERT INTO public.church_settings(setting_key,setting_value,description,updated_by) VALUES($1,$2::jsonb,'Website content managed from Admin Dashboard',$3) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_by=EXCLUDED.updated_by,updated_at=now()",["site_content:"+key,json,staff.id]);
+   await pool.query("INSERT INTO public.audit_logs(actor_user_id,action,entity_type,entity_id,after_data) VALUES($1,'website_content_saved','site_content',$2,$3::jsonb)",[staff.id,key,json]);
+   return sendJson(res,200,{ok:true,message:"Website content saved. Frontend display requires the matching site section to read this content key."});
+  }
+  if(action==="ad_save"){
+   const id=clean(req.body?.id,40),title=clean(req.body?.title,180),description=clean(req.body?.description,1200),mediaUrl=clean(req.body?.mediaUrl,1500),mediaType=clean(req.body?.mediaType,20)||"image",destination=clean(req.body?.destinationUrl,1500),active=Boolean(req.body?.active);
+   if(title.length<2||!["image","video"].includes(mediaType)||(mediaUrl&&!/^https:\/\//i.test(mediaUrl))||(destination&&!/^https:\/\//i.test(destination)))return sendJson(res,400,{ok:false,error:"Enter a title, valid media type and secure HTTPS URLs."});
+   let r;
+   if(id&&UUID.test(id))r=await pool.query("UPDATE public.advertisements SET title=$2,description=$3,media_url=$4,media_type=$5,destination_url=$6,active=$7 WHERE id=$1 RETURNING id,title,active",[id,title,description||null,mediaUrl||null,mediaType,destination||null,active]);
+   else r=await pool.query("INSERT INTO public.advertisements(title,description,media_url,media_type,destination_url,active) VALUES($1,$2,$3,$4,$5,$6) RETURNING id,title,active",[title,description||null,mediaUrl||null,mediaType,destination||null,active]);
+   await pool.query("INSERT INTO public.audit_logs(actor_user_id,action,entity_type,entity_id) VALUES($1,'advertisement_saved','advertisement',$2)",[staff.id,r.rows[0].id]);
+   return sendJson(res,200,{ok:true,message:"Advertisement saved.",ad:r.rows[0]});
+  }
+  if(action==="ad_toggle"){
+   const id=clean(req.body?.id,40);if(!UUID.test(id))return sendJson(res,400,{ok:false,error:"Choose a valid advertisement."});
+   const r=await pool.query("UPDATE public.advertisements SET active=NOT active WHERE id=$1 RETURNING id,title,active",[id]);
+   if(!r.rowCount)return sendJson(res,404,{ok:false,error:"Advertisement not found."});
+   await pool.query("INSERT INTO public.audit_logs(actor_user_id,action,entity_type,entity_id) VALUES($1,'advertisement_status_changed','advertisement',$2)",[staff.id,id]);
+   return sendJson(res,200,{ok:true,message:"Advertisement status updated.",ad:r.rows[0]});
+  }
+  if(action==="ai_setting_save"){
+   const key=clean(req.body?.key,60),value=req.body?.value;
+   if(!["welcome_message","assistant_name","system_guidance","response_style","knowledge_notes","enabled"].includes(key)||value===undefined)return sendJson(res,400,{ok:false,error:"That AI setting is not supported."});
+   const json=JSON.stringify(value);
+   await pool.query("INSERT INTO public.church_settings(setting_key,setting_value,description,updated_by) VALUES($1,$2::jsonb,'FaithCity AI configuration',$3) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,updated_by=EXCLUDED.updated_by,updated_at=now()",["faithcity_ai:"+key,json,staff.id]);
+   await pool.query("INSERT INTO public.audit_logs(actor_user_id,action,entity_type,entity_id) VALUES($1,'faithcity_ai_setting_updated','faithcity_ai',$2)",[staff.id,key]);
+   return sendJson(res,200,{ok:true,message:"AI setting saved. Confirm the AI API reads this configuration before expecting a live behaviour change."});
   }
   if(action==="service_create"){
    const name=clean(req.body?.name,120),type=clean(req.body?.serviceType,60)||"regular",date=clean(req.body?.date,10),start=clean(req.body?.startTime,8),end=clean(req.body?.endTime,8),description=clean(req.body?.description,1000);
