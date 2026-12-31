@@ -15,7 +15,8 @@ const roles={
  logs:["super_admin","church_admin"],
  visitors:["super_admin","church_admin","pastor","follow_up_officer"],
  units:["super_admin","church_admin","pastor","unit_leader"],
- photos:["super_admin","church_admin","registration_officer"],\n cards:["super_admin","church_admin","registration_officer"],
+ photos:["super_admin","church_admin","registration_officer"],
+ cards:["super_admin","church_admin","registration_officer"],
  website:["super_admin","church_admin"], ads:["super_admin","church_admin"], ai:["super_admin","church_admin"], analytics:["super_admin","church_admin","pastor"]
 };
 async function access(pool,subject,section){
