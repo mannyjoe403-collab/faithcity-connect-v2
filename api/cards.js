@@ -18,7 +18,7 @@ function hashToken(token) {
 
 async function getProfile(pool, authSubject) {
   const result = await pool.query(
-    "SELECT id, is_active FROM public.user_profiles WHERE auth_subject = $1 LIMIT 1",
+    "SELECT id, is_active, email FROM public.user_profiles WHERE auth_subject = $1 LIMIT 1",
     [authSubject]
   );
   return result.rows[0] || null;
@@ -99,6 +99,7 @@ export default async function handler(req, res) {
           fullName: member.full_name,
           membershipNumber: member.membership_number,
           photoUrl: member.photo_url,
+          email: profile.email || "",
           issuedAt: card.issued_at,
           expiresAt: card.expires_at,
           qrToken: card.qrToken
