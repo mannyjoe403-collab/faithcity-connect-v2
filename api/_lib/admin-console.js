@@ -47,8 +47,11 @@ export async function handleAdminConsole(req,res,identity,pool){
     return sendJson(res,200,{ok:true,staff:{fullName:staff.full_name,role:staff.role},stats:{members:members.rows[0],services:services.rows[0],attendance:attendance.rows[0],visitors:visitors.rows[0],staff:staffCount.rows[0]},recent:recent.rows});
    }
    if(section==="services"){
-    const r=await pool.query("SELECT s.id,s.name,s.service_type,s.service_date,s.start_time,s.end_time,s.status,s.description,c.setting_value->>'opens_at' opens_at,c.setting_value->>'closes_at' closes_at FROM public.services s LEFT JOIN public.church_settings c ON c.setting_key='attendance_session:'||s.id::text ORDER BY s.service_date DESC,s.start_time DESC NULLS LAST LIMIT 100");
-    return sendJson(res,200,{ok:true,services:r.rows});
+    const [r,schedule]=await Promise.all([
+     pool.query("SELECT s.id,s.name,s.service_type,s.service_date,s.start_time,s.end_time,s.status,s.description,c.setting_value->>'opens_at' opens_at,c.setting_value->>'closes_at' closes_at FROM public.services s LEFT JOIN public.church_settings c ON c.setting_key='attendance_session:'||s.id::text ORDER BY s.service_date DESC,s.start_time DESC NULLS LAST LIMIT 100"),
+     pool.query("SELECT setting_value FROM public.church_settings WHERE setting_key='recurring_service_schedule' LIMIT 1")
+    ]);
+    return sendJson(res,200,{ok:true,services:r.rows,recurringSchedule:schedule.rows[0]?.setting_value||{items:[]}});
    }
    if(section==="staff"){
     const r=await pool.query("SELECT id,full_name,email,phone,role,is_active,last_login_at,created_at FROM public.user_profiles WHERE role<>'member' ORDER BY role,full_name LIMIT 200");
