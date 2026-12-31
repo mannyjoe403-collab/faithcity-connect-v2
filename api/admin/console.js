@@ -32,7 +32,7 @@ export default async function handler(req,res){
   const section=req.method==="GET"?action:({
    service_create:"services",session_open:"services",session_close:"services",
    announcement_create:"announcements",setting_update:"settings",
-   photo_assign:"photos",unit_create:"units"
+   photo_assign:"photos",unit_create:"units",role_assign:"staff"
   })[action];
   if(!section||!roles[section])return sendJson(res,400,{ok:false,error:"Choose a valid admin section or action."});
   const staff=await access(pool,identity.sub,section);
@@ -146,6 +146,22 @@ export default async function handler(req,res){
    await pool.query("INSERT INTO public.audit_logs(actor_user_id,action,entity_type,entity_id) VALUES($1,'church_unit_created','church_unit',$2)",[staff.id,r.rows[0].id]);
    return sendJson(res,201,{ok:true,unit:r.rows[0],message:"Church unit created."});
   }
-  return sendJson(res,400,{ok:false,error:"Unsupported admin action."});
+
+  if(action==="role_assign"){
+   if(!["super_admin","church_admin"].includes(staff.role))return sendJson(res,403,{ok:false,error:"Only church administrators can assign staff roles."});
+   const email=clean(req.body?.email,180).toLowerCase(),role=clean(req.body?.role,60);
+   const allowed=staff.role==="super_admin"?["church_admin","registration_officer","attendance_officer","follow_up_officer","unit_leader","pastor","member"]:["registration_officer","attendance_officer","follow_up_officer","unit_leader","pastor","member"];
+   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!allowed.includes(role))return sendJson(res,400,{ok:false,error:"Choose an existing account email and a role you are allowed to assign."});
+   const target=await pool.query("SELECT id,full_name,role FROM public.user_profiles WHERE lower(email)=lower($1) AND is_active=true LIMIT 1",[email]);
+   if(!target.rowCount)return sendJson(res,404,{ok:false,error:"No active FaithCity account was found for that email."});
+   if(target.rows[0].id===staff.id)return sendJson(res,400,{ok:false,error:"You cannot change your own administrator role here."});
+   const roleRow=await pool.query("SELECT id FROM public.app_roles WHERE role_key=$1 LIMIT 1",[role]);
+   if(!roleRow.rowCount)return sendJson(res,400,{ok:false,error:"That role is not configured in the church role list."});
+   await pool.query("UPDATE public.user_profiles SET role=$2,updated_at=now() WHERE id=$1",[target.rows[0].id,role]);
+   await pool.query("INSERT INTO public.user_role_assignments(user_id,role_id,assigned_by) SELECT $1,$2,$3 WHERE NOT EXISTS(SELECT 1 FROM public.user_role_assignments WHERE user_id=$1 AND role_id=$2)",[target.rows[0].id,roleRow.rows[0].id,staff.id]);
+   await pool.query("INSERT INTO public.audit_logs(actor_user_id,action,entity_type,entity_id,after_data) VALUES($1,'staff_role_assigned','user_profile',$2,$3::jsonb)",[staff.id,target.rows[0].id,JSON.stringify({email,role})]);
+   return sendJson(res,200,{ok:true,message:"Staff role updated for "+target.rows[0].full_name+"."});
+  }
+\n  return sendJson(res,400,{ok:false,error:"Unsupported admin action."});
  }catch(error){if(error.status)return sendJson(res,error.status,{ok:false,error:error.message});console.error("FaithCity admin console:",error.message);return sendJson(res,500,{ok:false,error:"The admin request could not be completed. Please try again."});}
 }
