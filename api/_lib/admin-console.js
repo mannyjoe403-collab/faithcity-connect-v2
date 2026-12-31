@@ -1,6 +1,6 @@
 import { sendJson } from "./db.js";
 import { STAFF_ROLES } from "./auth.js";
-import { randomBytes, createHash } from "node:crypto";
+import { randomBytes, createHash, createHmac } from "node:crypto";
 
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const clean=(v,max=200)=>typeof v==="string"?v.trim().slice(0,max):"";
@@ -15,7 +15,7 @@ const roles={
  logs:["super_admin","church_admin"],
  visitors:["super_admin","church_admin","pastor","follow_up_officer"],
  units:["super_admin","church_admin","pastor","unit_leader"],
- photos:["super_admin","church_admin","registration_officer"],
+ photos:["super_admin","church_admin","registration_officer"],\n cards:["super_admin","church_admin","registration_officer"],
  website:["super_admin","church_admin"], ads:["super_admin","church_admin"], ai:["super_admin","church_admin"], analytics:["super_admin","church_admin","pastor"]
 };
 async function access(pool,subject,section){
@@ -111,6 +111,28 @@ export async function handleAdminConsole(req,res,identity,pool){
    if(section==="photos"){
     const r=await pool.query("SELECT id,membership_number,full_name,photo_url,status FROM public.memberships ORDER BY full_name LIMIT 300");
     return sendJson(res,200,{ok:true,members:r.rows});
+   }
+   if(section==="cards"){
+    const r=await pool.query(`SELECT m.id,m.full_name,m.membership_number,m.photo_url,m.status,
+      COALESCE(up.email,m.email,'') AS email,mc.id AS card_id,mc.issued_at,mc.expires_at
+      FROM public.memberships m
+      LEFT JOIN public.user_profiles up ON up.id=m.user_id
+      LEFT JOIN LATERAL (SELECT id,issued_at,expires_at FROM public.membership_cards
+        WHERE membership_id=m.id AND revoked_at IS NULL
+          AND (expires_at IS NULL OR expires_at>now())
+        ORDER BY issued_at DESC LIMIT 1) mc ON true
+      WHERE m.status='approved' ORDER BY m.full_name LIMIT 500`);
+    const secret=process.env.CARD_SIGNING_SECRET||process.env.DATABASE_URL;
+    const cards=[];
+    for(const row of r.rows){
+      let qrToken=null;
+      if(row.card_id&&secret){
+        qrToken="fc1."+row.card_id+"."+createHmac("sha256",secret).update("faithcity-membership-card:v1:"+row.card_id).digest("base64url");
+        await pool.query("UPDATE public.membership_cards SET token_hash=$1 WHERE id=$2",[createHash("sha256").update(qrToken).digest("hex"),row.card_id]);
+      }
+      cards.push({...row,qr_token:qrToken});
+    }
+    return sendJson(res,200,{ok:true,cards});
    }
   }
   if(action==="recurring_generate"){
