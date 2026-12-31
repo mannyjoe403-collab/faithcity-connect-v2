@@ -25,7 +25,7 @@ ACCURACY & SAFETY:
 - For pastoral, emergency, medical or serious personal matters, encourage contacting a trusted church leader or appropriate professional.`;
 
 const MODEL = "gemini-3.5-flash-lite";
-const PROVIDER_TIMEOUT_MS = 6500;
+const PROVIDER_TIMEOUT_MS = 20000;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -45,7 +45,7 @@ export default async function handler(req, res) {
   if (!apiKey) return res.status(503).json({ ok: false, error: "FaithCity AI is not configured yet. Please try again later." });
 
   try {
-    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
+    const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":streamGenerateContent?alt=sse", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify({
@@ -55,14 +55,61 @@ export default async function handler(req, res) {
       }),
       signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS)
     });
-    const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      console.error("FaithCity AI provider error:", MODEL, upstream.status);
+      const detail = await upstream.text().catch(() => "");
+      console.error("FaithCity AI provider error:", MODEL, upstream.status, detail.slice(0, 300));
       return res.status(upstream.status === 429 ? 429 : 502).json({ ok: false, error: upstream.status === 429 ? "FaithCity AI is receiving many requests. Please try again shortly." : "FaithCity AI is temporarily unavailable. Please try again." });
     }
-    const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
-    if (reply) return res.status(200).json({ ok: true, reply, model: MODEL });
-    return res.status(502).json({ ok: false, error: "FaithCity AI could not prepare a response. Please try again." });
+
+    // Relay Gemini text chunks immediately instead of waiting for the full answer.
+    res.status(200);
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    if (typeof res.flushHeaders === "function") res.flushHeaders();
+    res.write(": FaithCity AI connected\n\n");
+
+    const reader = upstream.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let sentText = false;
+    const emitBlock = block => {
+      const data = block.split("\n").filter(line => line.startsWith("data:")).map(line => line.slice(5).trim()).join("\n");
+      if (!data || data === "[DONE]") return;
+      try {
+        const chunk = JSON.parse(data);
+        const text = chunk.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("");
+        if (text) {
+          sentText = true;
+          res.write("data: " + JSON.stringify({ text }) + "\n\n");
+        }
+      } catch (error) {
+        console.error("FaithCity AI stream parse error:", error.name || "Error");
+      }
+    };
+    try {
+      while (true) {
+        const { value, done } = await reader.read();
+        if (value) buffer += decoder.decode(value, { stream: !done }).replace(/\r\n/g, "\n");
+        let boundary;
+        while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+          emitBlock(buffer.slice(0, boundary));
+          buffer = buffer.slice(boundary + 2);
+        }
+        if (done) break;
+      }
+      if (buffer.trim()) emitBlock(buffer);
+      if (!sentText) res.write("data: " + JSON.stringify({ error: "FaithCity AI could not prepare a response. Please try again." }) + "\n\n");
+      res.write("data: [DONE]\n\n");
+      res.end();
+    } catch (streamError) {
+      console.error("FaithCity AI stream failed:", streamError.name || "Error");
+      if (!res.writableEnded) {
+        res.write("data: " + JSON.stringify({ error: "FaithCity AI connection was interrupted. Please try again." }) + "\n\n");
+        res.end();
+      }
+    }
   } catch (error) {
     console.error("FaithCity AI request failed:", error.name || "Error");
     return res.status(504).json({ ok: false, error: "FaithCity AI took too long to respond. Please try again." });
