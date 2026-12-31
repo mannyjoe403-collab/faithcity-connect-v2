@@ -106,7 +106,7 @@ export default async function handler(req,res){
    await pool.query("INSERT INTO public.church_settings(setting_key,setting_value,description,updated_by) VALUES($1,$2::jsonb,'Secure attendance QR session',$3) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value,description=EXCLUDED.description,updated_by=EXCLUDED.updated_by,updated_at=now()",["attendance_session:"+id,JSON.stringify({token_hash:hash(token),opens_at:new Date(opens).toISOString(),closes_at:new Date(closes).toISOString()}),staff.id]);
    await pool.query("UPDATE public.services SET status='open',updated_at=now() WHERE id=$1",[id]);
    await pool.query("INSERT INTO public.audit_logs(actor_user_id,action,entity_type,entity_id,after_data) VALUES($1,'attendance_session_opened','service',$2,$3::jsonb)",[staff.id,id,JSON.stringify({opens_at:opens,closes_at:closes})]);
-   const qrUrl="/members.html#attendance?serviceId="+encodeURIComponent(id)+"&token="+encodeURIComponent(token);
+   const qrUrl="/members.html?serviceId="+encodeURIComponent(id)+"&token="+encodeURIComponent(token)+"#attendance";
    return sendJson(res,200,{ok:true,token,qrUrl,service:svc.rows[0],message:"Attendance session opened. Copy or display this QR URL now; the raw token is shown only once."});
   }
   if(action==="session_close"){
