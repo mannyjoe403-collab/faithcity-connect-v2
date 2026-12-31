@@ -5,6 +5,18 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "GET");
     return sendJson(res, 405, { ok: false, error: "Method not allowed" });
   }
+  if (req.query?.resource === "public-ads") {
+    try {
+      const result = await getPool().query(
+        "SELECT id,title,description,media_url,media_type,destination_url FROM public.advertisements WHERE active=true AND (starts_at IS NULL OR starts_at<=now()) AND (ends_at IS NULL OR ends_at>=now()) ORDER BY sort_order,created_at DESC LIMIT 12"
+      );
+      res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+      return sendJson(res, 200, { ok: true, ads: result.rows });
+    } catch (error) {
+      console.error("Public advertisements lookup failed:", error.message);
+      return sendJson(res, 503, { ok: false, error: "Advertisements are temporarily unavailable" });
+    }
+  }
   if (req.query?.resource === "site-content") {
     try {
       const allowed = ["home_welcome", "about_intro", "about_purpose", "about_vision", "about_fellowship", "about_ministries", "about_church_life", "about_address", "about_phone", "about_email", "about_office_hours"];
