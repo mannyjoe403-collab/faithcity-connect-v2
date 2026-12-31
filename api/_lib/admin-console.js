@@ -30,7 +30,7 @@ export async function handleAdminConsole(req,res,identity,pool){
   const action=clean(req.method==="GET"?req.query?.section:req.body?.action,40);
   const section=req.method==="GET"?action:({
    service_create:"services",recurring_generate:"services",session_open:"services",session_close:"services",
-   website_content_save:"website",ad_save:"ads",ad_toggle:"ads",ai_setting_save:"ai"
+   website_content_save:"website",ad_save:"ads",ad_toggle:"ads",ai_setting_save:"ai",
    announcement_create:"announcements",setting_update:"settings",
    photo_assign:"photos",unit_create:"units",role_assign:"staff"
   })[action];
