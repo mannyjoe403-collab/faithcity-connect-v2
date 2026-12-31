@@ -28,7 +28,7 @@ export async function handleAdminConsole(req,res,identity,pool){
  try{
   const action=clean(req.method==="GET"?req.query?.section:req.body?.action,40);
   const section=req.method==="GET"?action:({
-   service_create:"services",session_open:"services",session_close:"services",
+   service_create:"services",recurring_generate:"services",session_open:"services",session_close:"services",
    announcement_create:"announcements",setting_update:"settings",
    photo_assign:"photos",unit_create:"units",role_assign:"staff"
   })[action];
@@ -89,6 +89,44 @@ export async function handleAdminConsole(req,res,identity,pool){
     const r=await pool.query("SELECT id,membership_number,full_name,photo_url,status FROM public.memberships ORDER BY full_name LIMIT 300");
     return sendJson(res,200,{ok:true,members:r.rows});
    }
+  }
+  if(action==="recurring_generate"){
+   const schedule=await pool.query("SELECT setting_value FROM public.church_settings WHERE setting_key='recurring_service_schedule' LIMIT 1");
+   const items=schedule.rows[0]?.setting_value?.items||[];
+   if(!items.length)return sendJson(res,409,{ok:false,error:"The recurring programme schedule has not been configured."});
+   const generated=await pool.query(`
+    WITH programme AS (
+      SELECT * FROM jsonb_to_recordset($1::jsonb)
+      AS x(name text, day text, time text, recurrence text, attendance boolean, check_in_opens text, check_in_closes text)
+    ), dates AS (
+      SELECT d::date AS service_date,
+             extract(isodow FROM d)::int AS weekday,
+             extract(day FROM d)::int AS day_of_month,
+             (date_trunc('month',d::date)+interval '1 month - 1 day')::date AS month_end
+      FROM generate_series(CURRENT_DATE,CURRENT_DATE+89,interval '1 day') d
+    ), matches AS (
+      SELECT p.*,dt.service_date
+      FROM programme p CROSS JOIN dates dt
+      WHERE dt.weekday = CASE p.day WHEN 'Monday' THEN 1 WHEN 'Tuesday' THEN 2 WHEN 'Wednesday' THEN 3 WHEN 'Thursday' THEN 4 WHEN 'Friday' THEN 5 WHEN 'Saturday' THEN 6 WHEN 'Sunday' THEN 7 ELSE 0 END
+        AND (p.recurrence='weekly'
+          OR (p.recurrence='first' AND dt.day_of_month<=7)
+          OR (p.recurrence='last' AND (dt.service_date+7)>dt.month_end))
+    )
+    INSERT INTO public.services(name,service_type,service_date,start_time,status,description,created_by)
+    SELECT m.name,'regular',m.service_date,m.time::time,'scheduled',
+      CASE WHEN coalesce(m.attendance,false)
+        THEN 'Recurring programme. Attendance QR enabled; check-in window '||coalesce(m.check_in_opens,'06:00')||'-'||coalesce(m.check_in_closes,'11:00')||' Africa/Lagos.'
+        ELSE 'Recurring church programme. Africa/Lagos (WAT).' END,
+      $2
+    FROM matches m
+    WHERE NOT EXISTS (
+      SELECT 1 FROM public.services s
+      WHERE lower(s.name)=lower(m.name) AND s.service_date=m.service_date AND s.start_time=m.time::time
+    )
+    RETURNING id,name,service_date
+   `,[JSON.stringify(items),staff.id]);
+   await pool.query("INSERT INTO public.audit_logs(actor_user_id,action,entity_type,after_data) VALUES($1,'recurring_services_generated','service_schedule',$2::jsonb)",[staff.id,JSON.stringify({created:generated.rowCount,days:90})]);
+   return sendJson(res,200,{ok:true,created:generated.rowCount,services:generated.rows,message:generated.rowCount+" upcoming service records generated. Existing records were preserved."});
   }
   if(action==="service_create"){
    const name=clean(req.body?.name,120),type=clean(req.body?.serviceType,60)||"regular",date=clean(req.body?.date,10),start=clean(req.body?.startTime,8),end=clean(req.body?.endTime,8),description=clean(req.body?.description,1000);
