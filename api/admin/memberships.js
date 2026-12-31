@@ -1,5 +1,6 @@
 import { getPool, sendJson } from "../_lib/db.js";
 import { requireSession } from "../_lib/auth.js";
+import { handleAdminConsole } from "../_lib/admin-console.js";
 
 const REVIEW_ROLES = new Set(["super_admin", "church_admin", "registration_officer"]);
 const VALID_STATUSES = new Set(["pending", "approved", "rejected", "suspended"]);
@@ -22,6 +23,12 @@ export default async function handler(req, res) {
   try {
     const identity = await requireSession(req);
     const pool = getPool();
+    const consoleAction = typeof req.body?.action === "string" ? req.body.action : "";
+    const consoleSection = typeof req.query?.section === "string" ? req.query.section : "";
+    if ((req.method === "GET" && consoleSection && consoleSection !== "memberships") ||
+        (req.method === "POST" && consoleAction && !["approve","reject","suspend"].includes(consoleAction))) {
+      return handleAdminConsole(req, res, identity, pool);
+    }
     const staff = await getStaff(pool, identity.sub);
 
     if (req.method === "GET") {
