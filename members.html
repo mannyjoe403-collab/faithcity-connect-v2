@@ -157,7 +157,22 @@ function render(data){
  renderList("attendanceList",data.attendance||[],a=>'<div class="item"><strong>'+safe(a.service_name||"Church service")+'</strong><p>'+safe(date(a.service_date||a.checked_in_at))+' · Checked in '+safe(date(a.checked_in_at))+'</p><small>'+safe(a.check_in_method||"Attendance recorded")+'</small></div>',"No attendance records have been linked to your membership yet.");
  renderList("unitsList",data.units||[],u=>'<div class="unit"><strong>'+safe(u.name)+'</strong><small>'+safe(u.position_title||"Member")+(u.joined_on?" · Since "+safe(date(u.joined_on)):"")+'</small></div>',"No active department or unit membership is linked to your account yet. Ask a church leader about serving in a unit.");
 
- renderList("servicesList",data.upcomingServices||[],s=>'<div class="item"><strong>'+safe(s.name)+'</strong><p>'+safe(s.service_type||"Church programme")+' · '+safe(date(s.service_date))+(s.start_time?" · "+safe(time(s.start_time)):"")+(s.end_time?"–"+safe(time(s.end_time)):"")+'</p>'+(s.description?'<small>'+safe(s.description)+'</small>':"")+'</div>',"No upcoming services have been published in the digital calendar yet. Please confirm service times with the church office.");
+ const recurringProgramme=[
+  {name:"Fresh Anointing",when:"Every Sunday · 7:00 AM"},
+  {name:"Morning Dew Service",when:"Every Sunday · 7:15 AM",checkin:"Attendance QR opens 6:00 AM · closes 11:00 AM"},
+  {name:"Sunday School",when:"Every Sunday · 8:30 AM"},
+  {name:"Sunrise Service",when:"Every Sunday · 9:00 AM",checkin:"Attendance QR opens 6:00 AM · closes 11:00 AM"},
+  {name:"House Fellowship",when:"Every Sunday · 5:00 PM"},
+  {name:"Prayers for the Children",when:"Every Saturday · 8:00 AM"},
+  {name:"Faith Clinic",when:"Every Thursday · 6:00 PM"},
+  {name:"Praise Night",when:"First Tuesday of each month · 6:00 PM"},
+  {name:"Evangelism",when:"Last Saturday of each month · 8:30 AM"}
+];
+const published=data.upcomingServices||[];
+const programmeHtml=recurringProgramme.map(p=>'<div class="item"><strong>'+safe(p.name)+'</strong><p>'+safe(p.when)+'</p>'+(p.checkin?'<small>'+safe(p.checkin)+'</small>':"")+'</div>').join("");
+const publishedHtml=published.map(p=>'<div class="item"><strong>'+safe(p.name)+'</strong><p>'+safe(p.service_type||"Church programme")+' · '+safe(date(p.service_date))+(p.start_time?" · "+safe(time(p.start_time)):"")+(p.end_time?"–"+safe(time(p.end_time)):"")+'</p>'+(p.description?'<small>'+safe(p.description)+'</small>':"")+'</div>').join("");
+$("servicesList").className="list";
+$("servicesList").innerHTML=programmeHtml+(published.length?'<div class="item"><strong>Additional published dates</strong></div>'+publishedHtml:"");
  renderList("announcementsList",data.announcements||[],a=>'<div class="item"><p>'+safe(a.body)+'</p><small>'+safe(date(a.created_at))+'</small></div>',"No community announcements have been published here yet.");
 }
 
