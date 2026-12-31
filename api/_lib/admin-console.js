@@ -160,6 +160,7 @@ export async function handleAdminConsole(req,res,identity,pool){
    await pool.query("INSERT INTO public.audit_logs(actor_user_id,action,entity_type,entity_id,after_data) VALUES($1,'staff_role_assigned','user_profile',$2,$3::jsonb)",[staff.id,target.rows[0].id,JSON.stringify({email,role})]);
    return sendJson(res,200,{ok:true,message:"Staff role updated for "+target.rows[0].full_name+"."});
   }
-\n  return sendJson(res,400,{ok:false,error:"Unsupported admin action."});
+
+  return sendJson(res,400,{ok:false,error:"Unsupported admin action."});
  }catch(error){if(error.status)return sendJson(res,error.status,{ok:false,error:error.message});console.error("FaithCity admin console:",error.message);return sendJson(res,500,{ok:false,error:"The admin request could not be completed. Please try again."});}
 }
