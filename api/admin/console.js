@@ -151,7 +151,7 @@ export default async function handler(req,res){
    if(!["super_admin","church_admin"].includes(staff.role))return sendJson(res,403,{ok:false,error:"Only church administrators can assign staff roles."});
    const email=clean(req.body?.email,180).toLowerCase(),role=clean(req.body?.role,60);
    const allowed=staff.role==="super_admin"?["church_admin","registration_officer","attendance_officer","follow_up_officer","unit_leader","pastor","member"]:["registration_officer","attendance_officer","follow_up_officer","unit_leader","pastor","member"];
-   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||!allowed.includes(role))return sendJson(res,400,{ok:false,error:"Choose an existing account email and a role you are allowed to assign."});
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||!allowed.includes(role))return sendJson(res,400,{ok:false,error:"Choose an existing account email and a role you are allowed to assign."});
    const target=await pool.query("SELECT id,full_name,role FROM public.user_profiles WHERE lower(email)=lower($1) AND is_active=true LIMIT 1",[email]);
    if(!target.rowCount)return sendJson(res,404,{ok:false,error:"No active FaithCity account was found for that email."});
    if(target.rows[0].id===staff.id)return sendJson(res,400,{ok:false,error:"You cannot change your own administrator role here."});
