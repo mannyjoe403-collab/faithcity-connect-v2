@@ -26,8 +26,7 @@ IMPORTANT ACCURACY RULES:
 
 const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
-const MAX_ATTEMPTS_PER_MODEL = 2;
-const PROVIDER_TIMEOUT_MS = 10000;
+const PROVIDER_TIMEOUT_MS = 8000;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -46,42 +45,36 @@ export default async function handler(req, res) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(503).json({ ok: false, error: "FaithCity AI is not configured yet. Please try again later." });
 
+  // One fast attempt per model: avoid repeated retries that make users wait.
   for (const model of MODELS) {
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS_PER_MODEL; attempt += 1) {
-      try {
-        const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-            contents: [{ role: "user", parts: [{ text: message }] }],
-            generationConfig: { maxOutputTokens: 700, temperature: 0.7 }
-          }),
-          signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS)
-        });
-        const result = await upstream.json().catch(() => ({}));
-        if (!upstream.ok) {
-          console.error("FaithCity AI provider error:", model, upstream.status, "attempt", attempt);
-          if (RETRYABLE_STATUS.has(upstream.status) && attempt < MAX_ATTEMPTS_PER_MODEL) {
-            await new Promise(resolve => setTimeout(resolve, 500));
-            continue;
-          }
-          break;
-        }
-        const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
-        if (reply) return res.status(200).json({ ok: true, reply, model });
-        console.error("FaithCity AI empty provider response:", model, "attempt", attempt);
+    try {
+      const upstream = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+          contents: [{ role: "user", parts: [{ text: message }] }],
+          generationConfig: { maxOutputTokens: 450, temperature: 0.6 }
+        }),
+        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS)
+      });
+      const result = await upstream.json().catch(() => ({}));
+      if (!upstream.ok) {
+        console.error("FaithCity AI provider error:", model, upstream.status);
+        if (RETRYABLE_STATUS.has(upstream.status)) continue;
         break;
-      } catch (error) {
-        console.error("FaithCity AI request failed:", model, error.name || "Error", "attempt", attempt);
-        if (attempt < MAX_ATTEMPTS_PER_MODEL) {
-          await new Promise(resolve => setTimeout(resolve, 500));
-          continue;
-        }
       }
+      const reply = result.candidates?.[0]?.content?.parts?.map(part => part.text || "").join("").trim();
+      if (reply) return res.status(200).json({ ok: true, reply, model });
+      console.error("FaithCity AI empty provider response:", model);
+      break;
+    } catch (error) {
+      console.error("FaithCity AI request failed:", model, error.name || "Error");
+      // A timeout or transient failure gets one fallback-model attempt.
+      continue;
     }
   }
 
